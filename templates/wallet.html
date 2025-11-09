@@ -1,0 +1,1811 @@
+{% extends "base.html" %}
+
+{% block title %}【灵国】🌙 Luna Casino - Wallet{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div class="wallet-icon">💰</div>
+            <div class="header-text">
+                <h1>Wallet Management</h1>
+                <p>Manage your Luna and casino chips securely</p>
+            </div>
+        </div>
+        <div class="clock-section">
+            <div class="clock-card blue-panel">
+                <div class="clock" id="liveClock">
+                    <div class="time" id="currentTime">00:00:00</div>
+                    <div class="date" id="currentDate">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="wallet-stats">
+        <div class="stat-panel red-panel">
+            <div class="stat-value">{{ "%.2f"|format(casino_wallet.casino_chips if casino_wallet else 0) }}</div>
+            <div class="stat-label">Casino Chips</div>
+            <div class="stat-note">Ready to play games</div>
+        </div>
+        <div class="stat-panel blue-panel">
+            <div class="stat-value">{{ "%.6f"|format(casino_wallet.luna_balance if casino_wallet else 0) }}</div>
+            <div class="stat-label">Available Luna</div>
+            <div class="stat-note">Can convert to chips</div>
+        </div>
+        <div class="stat-panel red-panel">
+            <div class="stat-value">{{ ((casino_wallet.luna_balance if casino_wallet else 0) * 1)|round(0) }}</div>
+            <div class="stat-label">Potential Chips</div>
+            <div class="stat-note">If converted (100:100)</div>
+        </div>
+        <div class="stat-panel blue-panel">
+            <div class="stat-value">${{ user.deposit_limit }}</div>
+            <div class="stat-label">Daily Limit</div>
+            <div class="stat-note">Deposit limit</div>
+        </div>
+    </div>
+
+    <!-- Action Tabs -->
+    <div class="action-tabs">
+        <button class="tab-btn active" onclick="showActionTab('deposit')">
+            <span class="tab-icon">🎴</span>
+            Convert to Chips
+        </button>
+        <button class="tab-btn" onclick="showActionTab('withdraw')">
+            <span class="tab-icon">💎</span>
+            Withdraw Chips
+        </button>
+        <button class="tab-btn" onclick="showActionTab('history')">
+            <span class="tab-icon">📈</span>
+            Transaction History
+        </button>
+        <button class="tab-btn" onclick="showActionTab('security')">
+            <span class="tab-icon">🛡️</span>
+            Security
+        </button>
+    </div>
+
+    <!-- Tab Contents -->
+    <div class="tab-contents">
+        <!-- Deposit Tab -->
+        <div id="deposit-tab" class="tab-content active">
+            <div class="wallet-card red-panel">
+                <div class="card-title">
+                    <span class="title-icon">🎴</span>
+                    <h2>Convert Luna to Chips</h2>
+                </div>
+                
+                <div class="card-content">
+                    <!-- Deposit Address for receiving Luna -->
+                    <div class="info-section">
+                        <h4>📥 Your Luna Deposit Address</h4>
+                        <p class="exchange-rate">Send Luna to this address to fund your casino account</p>
+                        <div class="address-display">
+                            <code id="deposit-address">{{ casino_wallet.luna_address if casino_wallet else 'No wallet found' }}</code>
+                            <button onclick="copyAddress()" class="cta-btn secondary">
+                                <span class="btn-text">📋 Copy</span>
+                            </button>
+                        </div>
+                        
+                        <!-- QR Code with Red/Blue Color Scheme -->
+                        {% if casino_wallet %}
+                        <div class="qr-container">
+                            <div class="qr-wrapper blue-panel">
+                                <div class="qr-code">
+                                    <img src="{{ url_for('get_qr_code', address=casino_wallet.luna_address) }}" 
+                                        alt="QR Code" class="red-blue-qr dark-mode">
+                                </div>
+                            </div>
+                            <p class="qr-hint">Scan to deposit Luna</p>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Convert Luna to Chips Form -->
+                    <div class="info-section">
+                        <h4>🔄 Convert Available Luna to Casino Chips</h4>
+                        <p class="exchange-rate"><strong>Exchange Rate:</strong> 100 Luna = 100 Casino Chips</p>
+                        <p class="balance-info"><strong>Available Luna:</strong> {{ "%.6f"|format(casino_wallet.luna_balance if casino_wallet else 0) }} LKC</p>
+                        
+                        <form id="deposit-form">
+                            <div class="input-group">
+                                <label class="input-label">Amount of Luna to Convert:</label>
+                                <input type="number" id="deposit-amount" class="form-input" 
+                                       step="0.000001" min="0.000001" 
+                                       max="{{ casino_wallet.luna_balance if casino_wallet else 0 }}" 
+                                       placeholder="0.000000" required>
+                                <div class="input-hint">Minimum: 0.000001 Luna</div>
+                            </div>
+                            <div class="conversion-preview blue-panel">
+                                <div class="conversion-item">
+                                    <span>Luna:</span>
+                                    <span id="preview-luna">0.000000</span>
+                                </div>
+                                <div class="conversion-arrow">→</div>
+                                <div class="conversion-item">
+                                    <span>Casino Chips:</span>
+                                    <span id="preview-chips">0.00</span>
+                                </div>
+                            </div>
+                            <button type="submit" class="cta-btn primary full-width">
+                                <span class="btn-text">🎴 Convert to Chips</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Deposit Limits -->
+                    <div class="info-section">
+                        <h4>💰 Conversion Information</h4>
+                        <div class="feature-list">
+                            <div class="feature-item">• Exchange Rate: 100 Luna = 100 Casino Chips</div>
+                            <div class="feature-item">• Minimum Conversion: 0.000001 Luna</div>
+                            <div class="feature-item">• Processing Time: Instant</div>
+                            <div class="feature-item">• Daily Deposit Limit: ${{ user.deposit_limit }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Withdraw Tab -->
+        <div id="withdraw-tab" class="tab-content">
+            <div class="wallet-card blue-panel">
+                <div class="card-title">
+                    <span class="title-icon">💎</span>
+                    <h2>Withdraw Chips</h2>
+                </div>
+                
+                <div class="card-content">
+                    <div class="info-section">
+                        <p class="exchange-rate"><strong>Exchange Rate:</strong> 100 Casino Chips = 100 Luna</p>
+                        <p class="balance-info"><strong>Available Chips:</strong> {{ "%.2f"|format(casino_wallet.casino_chips if casino_wallet else 0) }}</p>
+                        
+                        <form id="withdraw-form">
+                            <div class="input-group">
+                                <label class="input-label">Amount of Chips to Withdraw:</label>
+                                <input type="number" id="withdraw-amount" class="form-input" 
+                                       step="1" min="100" max="{{ casino_wallet.casino_chips if casino_wallet else 0 }}" 
+                                       placeholder="100" required>
+                                <div class="input-hint">Minimum withdrawal: 100 chips (100 Luna)</div>
+                            </div>
+                            <div class="conversion-preview red-panel">
+                                <div class="conversion-item">
+                                    <span>Casino Chips:</span>
+                                    <span id="preview-withdraw-chips">0</span>
+                                </div>
+                                <div class="conversion-arrow">→</div>
+                                <div class="conversion-item">
+                                    <span>Luna:</span>
+                                    <span id="preview-withdraw-luna">0.000000</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label class="input-label">Luna Address to Receive:</label>
+                                <input type="text" id="withdraw-address" class="form-input" 
+                                       value="{{ casino_wallet.luna_address if casino_wallet else '' }}" 
+                                       placeholder="LUN_xxxxxxxxxxxxxxxx_xxxxxxxx" required pattern="LUN_[a-f0-9]{16}_[a-f0-9]{8}">
+                                <div class="input-hint">Format: LUN_xxxxxxxxxxxxxxxx_xxxxxxxx</div>
+                            </div>
+                            <button type="submit" class="cta-btn secondary full-width">
+                                <span class="btn-text">💎 Withdraw Chips</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Withdrawal Info -->
+                    <div class="info-section">
+                        <h4>💳 Withdrawal Information</h4>
+                        <div class="feature-list">
+                            <div class="feature-item">• Minimum Withdrawal: 100 Chips (100 Luna)</div>
+                            <div class="feature-item">• Processing Time: 1-2 hours</div>
+                            <div class="feature-item">• Network Fee: 0.0001 Luna</div>
+                            <div class="feature-item">• Daily Withdrawal Limit: 10,000 Chips</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transaction History Tab -->
+        <div id="history-tab" class="tab-content">
+            <div class="wallet-card red-panel">
+                <div class="card-title">
+                    <span class="title-icon">📈</span>
+                    <h2>Transaction History</h2>
+                </div>
+                <div class="card-content">
+                    {% if transactions %}
+                    <div class="transaction-history">
+                        <div class="transaction-filters">
+                            <button class="filter-btn active" data-filter="all">All</button>
+                            <button class="filter-btn" data-filter="deposit">Deposits</button>
+                            <button class="filter-btn" data-filter="purchase">Purchases</button>
+                            <button class="filter-btn" data-filter="withdrawal">Withdrawals</button>
+                        </div>
+                        
+                        <div class="transactions-list">
+                            {% for tx in transactions %}
+                            <div class="transaction-item {{ tx.type }}" data-type="{{ tx.type }}">
+                                <div class="transaction-main">
+                                    <div class="transaction-type">
+                                        <span class="tx-icon">
+                                            {% if tx.type == 'deposit' %}⬇️
+                                            {% elif tx.type == 'purchase' %}🎰
+                                            {% elif tx.type == 'withdrawal' %}⬆️
+                                            {% else %}🔹{% endif %}
+                                        </span>
+                                        {{ tx.description }}
+                                    </div>
+                                    <div class="transaction-amount {% if tx.type == 'withdrawal' %}negative{% else %}positive{% endif %}">
+                                        {% if tx.type == 'withdrawal' %}-{% else %}+{% endif %}{{ "%.6f"|format(tx.amount) }} {{ tx.currency }}
+                                    </div>
+                                </div>
+                                
+                                <div class="transaction-details">
+                                    <div class="transaction-date">
+                                        {{ tx.timestamp.strftime('%Y-%m-%d %H:%M') }}
+                                    </div>
+                                    
+                                    {% if tx.chips_received and tx.chips_received > 0 %}
+                                    <div class="chips-info positive">
+                                        +{{ "%.2f"|format(tx.chips_received) }} chips
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if tx.chips_used and tx.chips_used > 0 %}
+                                    <div class="chips-info negative">
+                                        -{{ "%.2f"|format(tx.chips_used) }} chips
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if tx.address and tx.type != 'purchase' %}
+                                    <div class="address">
+                                        {% if tx.type == 'withdrawal' %}To{% else %}From{% endif %}: {{ tx.address[:8] }}...{{ tx.address[-6:] }}
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <div class="status {{ tx.status }}">
+                                        {{ tx.status|title }}
+                                    </div>
+                                </div>
+                                
+                                {% if tx.tx_hash %}
+                                <div class="transaction-hash">
+                                    TX: {{ tx.tx_hash[:16] }}...
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <div class="empty-icon">📊</div>
+                        <h3>No Transactions Yet</h3>
+                        <p>Your transaction history will appear here once you start making deposits, purchases, or withdrawals.</p>
+                        <div class="empty-actions">
+                            <button class="cta-btn primary" onclick="showActionTab('deposit')">
+                                <span class="btn-text">🎴 Make Your First Deposit</span>
+                            </button>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Tab -->
+        <div id="security-tab" class="tab-content">
+            <div class="wallet-card blue-panel">
+                <div class="card-title">
+                    <span class="title-icon">🛡️</span>
+                    <h2>Wallet Security</h2>
+                </div>
+                <div class="card-content">
+                    <div class="security-status">
+                        <span class="status-icon">🔒</span>
+                        <span class="status-text">Wallet Encrypted & Secure</span>
+                    </div>
+                    <div class="wallet-actions">
+                        <button class="cta-btn secondary" onclick="refreshBalance()">
+                            <span class="btn-icon">🔄</span>
+                            Refresh Balance
+                        </button>
+                        {% if not current_user.is_2fa_enabled %}
+                        <a href="{{ url_for('setup_2fa') }}" class="cta-btn primary">
+                            <span class="btn-icon">🔐</span>
+                            Enable 2FA
+                        </a>
+                        {% else %}
+                        <button class="cta-btn gold-btn" disabled>
+                            <span class="btn-icon">✅</span>
+                            2FA Enabled
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --tkd-red: #dc2626;
+    --tkd-red-dark: #b91c1c;
+    --tkd-red-light: #ef4444;
+    --tkd-blue: #2563eb;
+    --tkd-blue-dark: #1d4ed8;
+    --tkd-blue-light: #3b82f6;
+    --tkd-gold: #fbbf24;
+    --tkd-gold-dark: #f59e0b;
+    --tkd-gold-light: #fcd34d;
+    --text-white: #ffffff;
+    --text-light: #f8fafc;
+    --text-muted: #cbd5e1;
+    --bg-dark: #0f172a;
+    --bg-darker: #020617;
+    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+}
+/* Transaction History Styles */
+.transaction-history {
+    margin-top: 1rem;
+}
+
+.transaction-filters {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.8));
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 20px;
+    padding: 0.5rem 1rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.8rem;
+    backdrop-filter: blur(10px);
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.3), rgba(37, 99, 235, 0.3));
+    color: var(--text-white);
+    border-color: var(--tkd-gold);
+}
+
+.transactions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+}
+
+/* Custom scrollbar for transactions */
+.transactions-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.transactions-list::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.5);
+    border-radius: 3px;
+}
+
+.transactions-list::-webkit-scrollbar-thumb {
+    background: var(--tkd-gold);
+    border-radius: 3px;
+}
+
+.transactions-list::-webkit-scrollbar-thumb:hover {
+    background: var(--tkd-gold-light);
+}
+
+.transaction-item {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.6), rgba(30, 41, 59, 0.6));
+    border: 1px solid rgba(251, 191, 36, 0.2);
+    border-radius: 12px;
+    padding: 1.25rem;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    animation: slideInUp 0.4s ease;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.transaction-item:hover {
+    border-color: var(--tkd-gold);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(251, 191, 36, 0.2);
+}
+
+.transaction-item.deposit {
+    border-left: 4px solid #28a745;
+}
+
+.transaction-item.purchase {
+    border-left: 4px solid var(--tkd-gold);
+}
+
+.transaction-item.withdrawal {
+    border-left: 4px solid #dc3545;
+}
+
+.transaction-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.transaction-type {
+    font-weight: 600;
+    color: var(--text-white);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+}
+
+.tx-icon {
+    font-size: 1.1em;
+}
+
+.transaction-amount {
+    font-weight: bold;
+    font-size: 1.05rem;
+}
+
+.transaction-amount.positive {
+    color: #28a745;
+}
+
+.transaction-amount.negative {
+    color: #dc3545;
+}
+
+.transaction-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    align-items: center;
+}
+
+.transaction-date {
+    color: var(--text-light);
+    font-weight: 500;
+}
+
+.chips-info {
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.chips-info.positive {
+    background: rgba(40, 167, 69, 0.2);
+    color: #28a745;
+    border: 1px solid rgba(40, 167, 69, 0.3);
+}
+
+.chips-info.negative {
+    background: rgba(220, 53, 69, 0.2);
+    color: #dc3545;
+    border: 1px solid rgba(220, 53, 69, 0.3);
+}
+
+.address {
+    font-family: 'Courier New', monospace;
+    background: rgba(251, 191, 36, 0.1);
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    border: 1px solid rgba(251, 191, 36, 0.2);
+}
+
+.status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status.confirmed, .status.completed {
+    background: rgba(40, 167, 69, 0.2);
+    color: #28a745;
+    border: 1px solid rgba(40, 167, 69, 0.3);
+}
+
+.status.pending {
+    background: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.status.failed {
+    background: rgba(220, 53, 69, 0.2);
+    color: #dc3545;
+    border: 1px solid rgba(220, 53, 69, 0.3);
+}
+
+.transaction-hash {
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(251, 191, 36, 0.1);
+}
+
+/* Empty state enhancements */
+.empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: var(--text-muted);
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.7;
+    filter: grayscale(0.3);
+}
+
+.empty-state h3 {
+    color: var(--tkd-gold-light);
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.empty-state p {
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    line-height: 1.6;
+    font-size: 0.95rem;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.empty-actions {
+    margin-top: 1.5rem;
+}
+
+.empty-actions .cta-btn {
+    margin: 0 auto;
+}
+
+/* Filter animations */
+.transaction-item {
+    transition: all 0.3s ease;
+}
+
+.transaction-item.hidden {
+    display: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .transaction-main {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .transaction-details {
+        gap: 0.5rem;
+    }
+    
+    .transaction-filters {
+        justify-content: center;
+    }
+    
+    .transactions-list {
+        max-height: 400px;
+    }
+}
+
+@media (max-width: 480px) {
+    .transaction-item {
+        padding: 1rem;
+    }
+    
+    .transaction-details {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .empty-state {
+        padding: 2rem 1rem;
+    }
+    
+    .empty-icon {
+        font-size: 3rem;
+    }
+}
+/* Enhanced Panels */
+.red-panel {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.2), rgba(220, 38, 38, 0.1));
+    border: 1px solid var(--tkd-red);
+    backdrop-filter: blur(10px);
+}
+
+.blue-panel {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(37, 99, 235, 0.1));
+    border: 1px solid var(--tkd-blue);
+    backdrop-filter: blur(10px);
+}
+
+.gold-panel {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.1));
+    border: 1px solid var(--tkd-gold);
+    backdrop-filter: blur(10px);
+}
+
+/* Dashboard Container */
+.dashboard-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    background: #00000000;
+    min-height: 100vh;
+    color: var(--text-white);
+    font-family: 'Font', 'Arial', sans-serif;
+    position: relative;
+}
+
+/* Header */
+.dashboard-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2rem;
+    align-items: start;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.wallet-icon {
+    font-size: 4rem;
+    filter: drop-shadow(0 0 10px rgba(220, 38, 38, 0.5));
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+.header-text h1 {
+    font-size: 2.5rem;
+    color: var(--tkd-gold-light);
+    margin: 0;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.header-text p {
+    color: var(--text-muted);
+    margin: 0.5rem 0 0 0;
+    font-size: 1.1rem;
+}
+
+/* Clock */
+.clock-card {
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.clock-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--tkd-red), var(--tkd-blue), var(--tkd-gold));
+}
+
+.clock .time {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--tkd-gold-light);
+    font-family: 'Courier New', monospace;
+    text-shadow: 0 2px 10px rgba(251, 191, 36, 0.3);
+    margin-bottom: 0.5rem;
+}
+
+.clock .date {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+/* Stats Grid */
+.wallet-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-panel {
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.stat-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--tkd-red), var(--tkd-blue), var(--tkd-gold));
+}
+
+.stat-panel:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+}
+
+.stat-value {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: var(--text-white);
+    margin-bottom: 0.5rem;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.stat-label {
+    color: var(--text-light);
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.stat-note {
+    color: var(--tkd-gold-light);
+    font-size: 0.75rem;
+    font-style: italic;
+    margin-top: 0.5rem;
+}
+
+/* Action Tabs */
+.action-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.tab-btn {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.8));
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 8px;
+    padding: 1rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    backdrop-filter: blur(10px);
+}
+
+.tab-btn.active,
+.tab-btn:hover {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.3), rgba(37, 99, 235, 0.3));
+    color: var(--text-white);
+    border-color: var(--tkd-gold);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(251, 191, 36, 0.3);
+}
+
+.tab-icon {
+    font-size: 1.2rem;
+}
+
+/* Tab Contents */
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Wallet Cards */
+.wallet-card {
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+}
+
+.wallet-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+}
+
+.card-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(251, 191, 36, 0.3);
+    padding-bottom: 1rem;
+}
+
+.title-icon {
+    font-size: 1.5rem;
+}
+
+.card-title h2 {
+    color: var(--tkd-gold-light);
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+/* Forms */
+.input-group {
+    margin-bottom: 1.5rem;
+}
+
+.input-label {
+    display: block;
+    color: var(--tkd-gold-light);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.form-input {
+    width: 100%;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.8));
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 8px;
+    padding: 1rem;
+    color: var(--text-white);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--tkd-gold);
+    box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2);
+}
+
+.input-hint {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+}
+
+/* CTA Buttons */
+.cta-btn {
+    padding: 1rem 2.5rem;
+    border: 2px solid;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.cta-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.cta-btn:hover::before {
+    left: 100%;
+}
+
+.cta-btn.primary {
+    background: linear-gradient(135deg, var(--tkd-red), var(--tkd-red-dark));
+    border-color: var(--tkd-red-light);
+    color: var(--text-white);
+    box-shadow: 0 4px 20px rgba(220, 38, 38, 0.4);
+}
+
+.cta-btn.secondary {
+    background: transparent;
+    border-color: var(--tkd-blue);
+    color: var(--tkd-blue-light);
+    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+}
+
+.cta-btn.gold-btn {
+    background: linear-gradient(135deg, var(--tkd-gold), var(--tkd-gold-dark));
+    border-color: var(--tkd-gold-light);
+    color: #000;
+    box-shadow: 0 4px 20px rgba(251, 191, 36, 0.3);
+    cursor: not-allowed;
+}
+
+.cta-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.cta-btn.full-width {
+    width: 100%;
+    justify-content: center;
+}
+
+/* Info Sections */
+.info-section {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(251, 191, 36, 0.2);
+}
+
+.info-section h4 {
+    color: var(--tkd-gold-light);
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+}
+
+.feature-list {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.feature-item {
+    color: var(--text-muted);
+    padding: 0.5rem 0;
+}
+
+/* Address Display */
+.address-display {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.8));
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 1rem 0;
+    backdrop-filter: blur(10px);
+}
+
+.address-display code {
+    flex: 1;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    color: var(--tkd-gold-light);
+    font-weight: 600;
+    word-break: break-all;
+}
+
+/* Define the color variables first */
+:root {
+    --tkd-red: #dc2626;
+    --tkd-red-dark: #b91c1c;
+    --tkd-blue: #2563eb;
+    --tkd-blue-dark: #1d4ed8;
+    --tkd-blue-light: #3b82f6;
+    --tkd-gold: #fbbf24;
+    --tkd-gold-light: #fcd34d;
+}
+
+/* Animated Red/Blue QR Code with Marquee Background */
+.red-blue-qr {
+    width: 180px;
+    height: 180px;
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    
+    /* Base styling */
+    border: 8px solid transparent;
+    background: linear-gradient(
+        90deg,
+        #dc2626 0%,
+        #2563eb 25%,
+        #dc2626 50%,
+        #2563eb 75%,
+        #dc2626 100%
+    );
+    background-size: 400% 100%;
+    animation: marqueeScroll 3s linear infinite;
+    opacity: 0.5;
+}
+
+/* Scrolling marquee gradient background */
+.red-blue-qr::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+        90deg,
+        #dc2626 0%,
+        #2563eb 25%,
+        #dc2626 50%,
+        #2563eb 75%,
+        #dc2626 100%
+    );
+    background-size: 400% 100%;
+    animation: marqueeScroll 3s linear infinite;
+    border-radius: 6px;
+    z-index: 1;
+}
+
+/* Radially spinning gradient border */
+.red-blue-qr::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    right: -4px;
+    bottom: -4px;
+    background: conic-gradient(
+        from 0deg,
+        #dc2626,
+        #2563eb,
+        #dc2626,
+        #2563eb,
+        #dc2626
+    );
+    border-radius: 10px;
+    animation: borderSpin 2s linear infinite;
+    z-index: 0;
+    padding: 2px;
+
+}
+
+/* QR image with overlay blend mode and opacity */
+.red-blue-qr img {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    border-radius: 6px;
+    mix-blend-mode:overlay;
+    opacity: 0.25;
+}
+
+/* Animations */
+@keyframes marqueeScroll {
+    0% {
+        background-position: 100% 0%;
+    }
+    100% {
+        background-position: 0% 0%;
+    }
+}
+
+@keyframes borderSpin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* Container styling */
+.qr-container {
+    margin: 1.5rem 0;
+    text-align: center;
+}
+
+.qr-wrapper {
+    padding: 1.5rem;
+    border-radius: 12px;
+    display: inline-block;
+    margin: 0 auto;
+    background: linear-gradient(135deg, 
+        rgba(220, 38, 38, 0.1), 
+        rgba(37, 99, 235, 0.1));
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+.qr-hint {
+    color: #fcd34d;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+/* Enhanced version with pulsing effects */
+.red-blue-qr.enhanced::before {
+    background: linear-gradient(
+        90deg,
+        #dc2626 0%,
+        #ef4444 15%,
+        #2563eb 35%,
+        #3b82f6 50%,
+        #2563eb 65%,
+        #ef4444 85%,
+        #dc2626 100%
+    );
+    background-size: 400% 100%;
+    animation: marqueeScroll 2s linear infinite, backgroundPulse 4s ease-in-out infinite;
+}
+
+@keyframes backgroundPulse {
+    0%, 100% {
+        filter: brightness(1) contrast(1);
+    }
+    50% {
+        filter: brightness(1.2) contrast(1.1);
+    }
+}
+
+/* Alternative border with multiple colors */
+.red-blue-qr.multi-border::after {
+    background: conic-gradient(
+        from 0deg,
+        #dc2626,
+        #ef4444,
+        #f87171,
+        #2563eb,
+        #3b82f6,
+        #60a5fa,
+        #dc2626
+    );
+    animation: borderSpin 1.5s linear infinite;
+}
+
+/* For better QR visibility with overlay blend mode */
+.red-blue-qr.dark-mode img {
+    filter: contrast(1.5) brightness(0.8) invert(0.1);
+}
+
+.red-blue-qr.light-mode img {
+    filter: contrast(1.3) brightness(1.2) invert(0.9);
+}
+
+/* Conversion Preview */
+.conversion-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    margin: 1.5rem 0;
+    padding: 1.5rem;
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+}
+
+.conversion-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+}
+
+.conversion-item span:first-child {
+    color: var(--text-light);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.conversion-item span:last-child {
+    color: var(--tkd-gold-light);
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.conversion-arrow {
+    color: var(--tkd-gold);
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+/* Security Status */
+.security-status {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.8));
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 2rem;
+    backdrop-filter: blur(10px);
+}
+
+.status-icon {
+    font-size: 1.5rem;
+}
+
+.status-text {
+    color: var(--text-white);
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+/* Wallet Actions */
+.wallet-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.wallet-actions .cta-btn {
+    flex: 1;
+    min-width: 160px;
+    justify-content: center;
+}
+
+/* Exchange Rate & Balance Info */
+.exchange-rate {
+    color: var(--tkd-gold);
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.balance-info {
+    color: var(--tkd-gold-light);
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-muted);
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.7;
+}
+
+.empty-state h3 {
+    color: var(--tkd-gold-light);
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.empty-state p {
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    line-height: 1.5;
+    font-size: 0.9rem;
+}
+
+/* Alert Toast */
+.alert-toast {
+    position: fixed;
+    top: 2rem;
+    right: 2rem;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+    border: 1px solid;
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    z-index: 1000;
+    max-width: 350px;
+    backdrop-filter: blur(20px);
+    font-size: 0.9rem;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+.alert-success { 
+    border-color: #22c55e; 
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.05));
+}
+
+.alert-error { 
+    border-color: #ef4444; 
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.05));
+}
+
+.alert-info { 
+    border-color: #3b82f6; 
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.05));
+}
+
+.alert-icon {
+    font-size: 1.25rem;
+}
+
+.alert-message {
+    flex: 1;
+    color: var(--text-white);
+    font-weight: 500;
+}
+
+/* Loading animations */
+.stat-panel,
+.wallet-card {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Stagger animations */
+.stat-panel:nth-child(1) { animation-delay: 0.1s; }
+.stat-panel:nth-child(2) { animation-delay: 0.2s; }
+.stat-panel:nth-child(3) { animation-delay: 0.3s; }
+.stat-panel:nth-child(4) { animation-delay: 0.4s; }
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .wallet-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .input-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-header {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .header-content {
+        flex-direction: column;
+    }
+
+    .wallet-icon {
+        font-size: 3rem;
+    }
+
+    .header-text h1 {
+        font-size: 2rem;
+    }
+
+    .action-tabs {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .wallet-actions {
+        flex-direction: column;
+    }
+
+    .conversion-preview {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .address-display {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .wallet-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .action-tabs {
+        grid-template-columns: 1fr;
+    }
+    
+    .dashboard-container {
+        padding: 1rem;
+    }
+    
+    .qr-code {
+        width: 140px;
+        height: 140px;
+    }
+}
+</style>
+
+<script>
+// JavaScript functions
+function showActionTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    document.getElementById(tabName + '-tab').classList.add('active');
+    event.currentTarget.classList.add('active');
+}
+
+// Live Clock
+function updateClock() {
+    const now = new Date();
+    const time = now.toLocaleTimeString('en-US', { 
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+    });
+    const date = now.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+    
+    document.getElementById('currentTime').textContent = time;
+    document.getElementById('currentDate').textContent = date;
+}
+
+function copyAddress() {
+    const address = '{{ casino_wallet.luna_address if casino_wallet else "" }}';
+    const copyBtn = event.target.closest('.cta-btn');
+    
+    navigator.clipboard.writeText(address).then(() => {
+        const originalText = copyBtn.querySelector('.btn-text').textContent;
+        copyBtn.querySelector('.btn-text').textContent = 'Copied!';
+        copyBtn.style.borderColor = '#fbbf24';
+        
+        setTimeout(() => {
+            copyBtn.querySelector('.btn-text').textContent = originalText;
+            copyBtn.style.borderColor = '';
+        }, 2000);
+    }).catch(() => {
+        showAlert('Failed to copy address', 'error');
+    });
+}
+
+function showAlert(message, type) {
+    const existingAlert = document.querySelector('.alert-toast');
+    if (existingAlert) {
+        existingAlert.remove();
+    }
+    
+    const alert = document.createElement('div');
+    alert.className = `alert-toast alert-${type}`;
+    alert.innerHTML = `
+        <div class="alert-icon">${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</div>
+        <div class="alert-message">${message}</div>
+    `;
+    
+    document.body.appendChild(alert);
+    
+    setTimeout(() => {
+        if (alert.parentNode) {
+            alert.remove();
+        }
+    }, 5000);
+}
+
+// In the deposit amount input listener
+document.getElementById('deposit-amount')?.addEventListener('input', function() {
+    const lunaAmount = parseFloat(this.value) || 0;
+    const chipsAmount = lunaAmount * 1;  // 1 LKC = 100 chips
+    document.getElementById('preview-luna').textContent = lunaAmount.toFixed(6);
+    document.getElementById('preview-chips').textContent = chipsAmount.toFixed(2);
+});
+
+// In the withdraw amount input listener
+document.getElementById('withdraw-amount')?.addEventListener('input', function() {
+    const chipsAmount = parseFloat(this.value) || 0;
+    const lunaAmount = chipsAmount / 1;  // 100 chips = 1 LKC
+    document.getElementById('preview-withdraw-chips').textContent = chipsAmount.toFixed(0);
+    document.getElementById('preview-withdraw-luna').textContent = lunaAmount.toFixed(6);
+});
+
+function updateBalanceDisplay(newChipsBalance, newLunaBalance) {
+    const chipsBalanceElement = document.querySelector('.wallet-stats .stat-panel:nth-child(1) .stat-value');
+    const lunaBalanceElement = document.querySelector('.wallet-stats .stat-panel:nth-child(2) .stat-value');
+    const potentialChipsElement = document.querySelector('.wallet-stats .stat-panel:nth-child(3) .stat-value');
+    const balanceInfoElement = document.querySelector('.balance-info');
+    
+    // Safe updates with null/undefined checks and fallbacks
+    if (chipsBalanceElement && newChipsBalance !== undefined && newChipsBalance !== null) {
+        chipsBalanceElement.textContent = parseFloat(newChipsBalance || 0).toFixed(2);
+    }
+    
+    if (lunaBalanceElement && newLunaBalance !== undefined && newLunaBalance !== null) {
+        lunaBalanceElement.textContent = parseFloat(newLunaBalance || 0).toFixed(6);
+    }
+    
+    if (potentialChipsElement && newLunaBalance !== undefined && newLunaBalance !== null) {
+        potentialChipsElement.textContent = Math.round(parseFloat(newLunaBalance || 0) * 1);
+    }
+    
+    if (balanceInfoElement && newLunaBalance !== undefined && newLunaBalance !== null) {
+        balanceInfoElement.innerHTML = `<strong>Available Luna:</strong> ${parseFloat(newLunaBalance || 0).toFixed(6)} LKC`;
+    }
+}
+
+// Initialize clock and animations
+document.addEventListener('DOMContentLoaded', function() {
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    const elements = document.querySelectorAll('.stat-panel, .wallet-card');
+    elements.forEach((el, index) => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+            el.style.transition = 'all 0.6s ease';
+            el.style.opacity = '1';
+            el.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+
+    // Initialize conversion previews
+    const depositAmount = document.getElementById('deposit-amount');
+    const withdrawAmount = document.getElementById('withdraw-amount');
+    if (depositAmount) depositAmount.dispatchEvent(new Event('input'));
+    if (withdrawAmount) withdrawAmount.dispatchEvent(new Event('input'));
+});
+
+// Form submission handlers
+document.getElementById('deposit-form')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const amountInput = document.getElementById('deposit-amount');
+    const amount = parseFloat(amountInput?.value || 0);
+    
+    if (!amount || amount <= 0) {
+        showAlert('Please enter a valid amount', 'error');
+        return;
+    }
+
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.querySelector('.btn-text').textContent;
+    submitBtn.querySelector('.btn-text').textContent = 'Processing...';
+    submitBtn.disabled = true;
+
+    fetch('/purchase-chips', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `amount=${amount}`
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            showAlert(data.message || 'Deposit successful!', 'success');
+            // Update balances on page with safe values
+            updateBalanceDisplay(
+                data.new_chip_balance !== undefined ? data.new_chip_balance : null,
+                data.new_luna_balance !== undefined ? data.new_luna_balance : null
+            );
+            // Reset form
+            this.reset();
+            if (amountInput) amountInput.dispatchEvent(new Event('input'));
+        } else {
+            showAlert(data.error || 'Deposit failed', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Deposit error:', error);
+        showAlert('Network error: ' + (error.message || 'Unknown error'), 'error');
+    })
+    .finally(() => {
+        submitBtn.querySelector('.btn-text').textContent = originalText;
+        submitBtn.disabled = false;
+    });
+});
+
+document.getElementById('withdraw-form')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const amountInput = document.getElementById('withdraw-amount');
+    const addressInput = document.getElementById('withdraw-address');
+    const amount = parseFloat(amountInput?.value || 0);
+    const address = addressInput?.value || '';
+    
+    if (!amount || amount <= 0) {
+        showAlert('Please enter a valid amount', 'error');
+        return;
+    }
+    
+    if (!address || !address.match(/^LUN_[a-f0-9]{16}_[a-f0-9]{8}$/)) {
+        showAlert('Please enter a valid Luna address', 'error');
+        return;
+    }
+
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.querySelector('.btn-text').textContent;
+    submitBtn.querySelector('.btn-text').textContent = 'Processing...';
+    submitBtn.disabled = true;
+
+    fetch('/cashout-chips', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `amount=${amount}&to_address=${encodeURIComponent(address)}`
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            let message = data.message || 'Withdrawal successful!';
+            if (data.tx_hash) {
+                message += ` Transaction: ${data.tx_hash.substring(0, 16)}...`;
+            }
+            showAlert(message, 'success');
+            
+            // FIX: Update both balances properly
+            // Get current Luna balance from the page and calculate new balance
+            const lunaBalanceElement = document.querySelector('.wallet-stats .stat-panel:nth-child(2) .stat-value');
+            const currentLunaBalance = parseFloat(lunaBalanceElement?.textContent || 0);
+            const lunaAmount = amount / 1; // Convert chips to Luna
+            const newLunaBalance = currentLunaBalance - lunaAmount;
+            
+            // Update both balances
+            updateBalanceDisplay(
+                data.new_chip_balance !== undefined ? data.new_chip_balance : null,
+                data.new_luna_balance !== undefined ? data.new_luna_balance : newLunaBalance
+            );
+            
+            // Reset form
+            this.reset();
+            if (amountInput) amountInput.dispatchEvent(new Event('input'));
+        } else {
+            showAlert(data.error || 'Withdrawal failed', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Withdrawal error:', error);
+        showAlert('Network error: ' + (error.message || 'Unknown error'), 'error');
+    })
+    .finally(() => {
+        submitBtn.querySelector('.btn-text').textContent = originalText;
+        submitBtn.disabled = false;
+    });
+});
+
+// Safe input handlers for preview updates
+document.getElementById('deposit-amount')?.addEventListener('input', function() {
+    const lunaAmount = parseFloat(this.value) || 0;
+    const chipsAmount = lunaAmount * 1;
+    const previewLuna = document.getElementById('preview-luna');
+    const previewChips = document.getElementById('preview-chips');
+    
+    if (previewLuna) previewLuna.textContent = lunaAmount.toFixed(6);
+    if (previewChips) previewChips.textContent = chipsAmount.toFixed(2);
+});
+
+document.getElementById('withdraw-amount')?.addEventListener('input', function() {
+    const chipsAmount = parseFloat(this.value) || 0;
+    const lunaAmount = chipsAmount / 1;
+    const previewChips = document.getElementById('preview-withdraw-chips');
+    const previewLuna = document.getElementById('preview-withdraw-luna');
+    
+    if (previewChips) previewChips.textContent = chipsAmount.toFixed(0);
+    if (previewLuna) previewLuna.textContent = lunaAmount.toFixed(6);
+});
+// Transaction filtering
+document.addEventListener('DOMContentLoaded', function() {
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const transactionItems = document.querySelectorAll('.transaction-item');
+    
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const filter = this.getAttribute('data-filter');
+            
+            // Update active button
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Filter transactions
+            transactionItems.forEach(item => {
+                if (filter === 'all' || item.getAttribute('data-type') === filter) {
+                    item.classList.remove('hidden');
+                } else {
+                    item.classList.add('hidden');
+                }
+            });
+        });
+    });
+    
+    // Initialize with all transactions visible
+    transactionItems.forEach((item, index) => {
+        item.style.animationDelay = `${index * 0.1}s`;
+    });
+});
+// Utility function to safely parse numbers
+function safeParseFloat(value, defaultValue = 0) {
+    if (value === null || value === undefined || value === '') {
+        return defaultValue;
+    }
+    const parsed = parseFloat(value);
+    return isNaN(parsed) ? defaultValue : parsed;
+}
+</script>
+{% endblock %}

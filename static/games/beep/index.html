@@ -1,0 +1,52 @@
+<div class="game-container">
+    <header class="game-header">
+        <h1>LUCKY SLOTS</h1>
+        <p class="subtitle">Spin to win big!</p>
+    </header>
+    
+    <main class="game-area">
+        <div class="slots-container">
+            <div id="game-container"></div>
+            <div class="win-message" id="winMessage"></div>
+        </div>
+        
+        <div class="controls">
+            <div class="bet-controls">
+                <div class="control-group">
+                    <label>Balance:</label>
+                    <div class="value-display" id="balance">1000</div>
+                </div>
+                <div class="control-group">
+                    <label>Bet Amount:</label>
+                    <div class="value-display" id="betAmount">10</div>
+                </div>
+                <div class="control-group">
+                    <button id="decreaseBet">-</button>
+                    <button id="increaseBet">+</button>
+                </div>
+            </div>
+            
+            <div class="spin-controls">
+                <button class="spin-btn" id="spinButton">SPIN</button>
+                <div class="control-group">
+                    <button id="maxBet">MAX BET</button>
+                    <button id="resetGame">RESET</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="paytable">
+            <h3>PAYTABLE</h3>
+            <ul id="paytableList">
+                <!-- Will be populated by JavaScript -->
+            </ul>
+        </div>
+    </main>
+</div>
+
+<!-- Phaser.js -->
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.70.0/dist/phaser.min.js"></script>
+
+<!-- Casino Game Integration -->
+<script src="/static/js/game/game-integration.js"></script>
+<script src="casino-integration.js"></script>

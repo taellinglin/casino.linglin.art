@@ -1,0 +1,472 @@
+{% extends "admin/base.html" %}
+
+{% block title %}【灵国】🎮 Add New Game{% endblock %}
+{% block page_title %}Add New Game{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+
+
+    <div class="form-container">
+        <form method="POST" action="{{ url_for('admin_add_game') }}" enctype="multipart/form-data" class="game-form">
+            <!-- Basic Game Info -->
+            <div class="form-section">
+                <h3>Basic Information</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="game_id">Game ID *</label>
+                        <input type="text" id="game_id" name="game_id" required 
+                               placeholder="e.g., dragon_slots" 
+                               pattern="[a-z0-9_]+" title="Lowercase letters, numbers, and underscores only">
+                        <small>Unique identifier (lowercase, underscores allowed)</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="name">Game Name *</label>
+                        <input type="text" id="name" name="name" required 
+                               placeholder="e.g., Dragon Slots Deluxe">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="icon">Game Icon</label>
+                        <input type="text" id="icon" name="icon" value="🎮" 
+                               placeholder="e.g., 🎰, 🎲, 🃏">
+                        <small>Emoji or icon representation</small>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="3" 
+                              placeholder="Describe your game..."></textarea>
+                </div>
+            </div>
+
+            <!-- Game Settings -->
+            <div class="form-section">
+                <h3>Game Settings</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="min_bet">Minimum Bet *</label>
+                        <input type="number" id="min_bet" name="min_bet" value="5" min="1" step="1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="max_bet">Maximum Bet *</label>
+                        <input type="number" id="max_bet" name="max_bet" value="1000" min="1" step="1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="rtp">RTP (%) *</label>
+                        <input type="number" id="rtp" name="rtp" value="95.0" min="1" max="100" step="0.1" required>
+                        <small>Return to Player percentage</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="category">Category *</label>
+                        <select id="category" name="category" required>
+                            <option value="slots">Slots</option>
+                            <option value="dice">Dice</option>
+                            <option value="cards">Card Games</option>
+                            <option value="roulette">Roulette</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- File Upload -->
+            <div class="form-section">
+                <h3>Game Files</h3>
+                <div class="form-group">
+                    <label for="game_files">Upload Game ZIP *</label>
+                    <input type="file" id="game_files" name="game_files" accept=".zip" required>
+                    <small>Maximum file size: 16MB. ZIP file containing HTML5 game files.</small>
+                    <div class="file-requirements">
+                        <h4>ZIP File Requirements:</h4>
+                        <ul>
+                            <li>Must contain at least one HTML file (index.html, game.html, or main.html)</li>
+                            <li>Include all CSS, JS, and asset files in the ZIP</li>
+                            <li>Game will be extracted to: /static/games/&lt;game_id&gt;/</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Settings -->
+            <div class="form-section">
+                <h3>Additional Settings</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="version">Version</label>
+                        <input type="text" id="version" name="version" value="1.0.0" 
+                               placeholder="e.g., 1.0.0">
+                    </div>
+                    
+                    <div class="form-group checkbox-group">
+                        <label>
+                            <input type="checkbox" name="is_active" checked>
+                            <span class="checkmark"></span>
+                            Activate game immediately
+                        </label>
+                        <small>Game will be available to players if checked</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <a href="{{ url_for('admin_games') }}" class="cancel-btn">Cancel</a>
+                <button type="submit" class="submit-btn">Add Game</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.form-container {
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.game-form {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
+    border: 1px solid rgba(220, 38, 38, 0.3);
+    border-radius: 15px;
+    padding: 2rem;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.form-section {
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid rgba(220, 38, 38, 0.2);
+}
+
+.form-section:last-child {
+    border-bottom: none;
+}
+
+.form-section h3 {
+    color: #fbbf24;
+    margin-bottom: 1.5rem;
+    font-size: 1.3rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #e2e8f0;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(220, 38, 38, 0.3);
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    color: #e2e8f0;
+    font-size: 1rem;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #dc2626;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.2);
+    background: rgba(15, 23, 42, 0.9);
+}
+
+.form-group small {
+    display: block;
+    margin-top: 0.25rem;
+    color: #94a3b8;
+    font-size: 0.8rem;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 80px;
+    font-family: inherit;
+}
+
+.file-requirements {
+    background: rgba(220, 38, 38, 0.1);
+    padding: 1.25rem;
+    border-radius: 10px;
+    margin-top: 1rem;
+    border: 1px solid rgba(220, 38, 38, 0.2);
+}
+
+.file-requirements h4 {
+    color: #fbbf24;
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.file-requirements ul {
+    color: #cbd5e1;
+    padding-left: 1.5rem;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.file-requirements li {
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+}
+
+.file-requirements code {
+    background: rgba(0, 0, 0, 0.4);
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    color: #fbbf24;
+    font-size: 0.85rem;
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+    border: 1px solid rgba(220, 38, 38, 0.2);
+}
+
+.checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    margin-bottom: 0;
+    font-weight: 500;
+}
+
+.checkbox-group input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+}
+
+.checkbox-group .checkmark {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #dc2626;
+    border-radius: 4px;
+    background: rgba(15, 23, 42, 0.8);
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.checkbox-group input[type="checkbox"]:checked + .checkmark {
+    background: #dc2626;
+    border-color: #dc2626;
+}
+
+.checkbox-group input[type="checkbox"]:checked + .checkmark::after {
+    content: '✓';
+    position: absolute;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(220, 38, 38, 0.2);
+}
+
+.cancel-btn,
+.submit-btn {
+    padding: 0.75rem 2rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.cancel-btn {
+    background: rgba(100, 116, 139, 0.5);
+    color: #cbd5e1;
+    border: 1px solid rgba(100, 116, 139, 0.3);
+}
+
+.submit-btn {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    color: white;
+    border: 1px solid #dc2626;
+}
+
+.cancel-btn:hover {
+    background: rgba(100, 116, 139, 0.7);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.submit-btn:hover {
+    background: linear-gradient(135deg, #b91c1c, #991b1b);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .form-container {
+        margin: 0 1rem;
+    }
+    
+    .game-form {
+        padding: 1.5rem;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .cancel-btn,
+    .submit-btn {
+        width: 100%;
+    }
+}
+
+/* Custom file input styling */
+input[type="file"] {
+    padding: 0.5rem;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px dashed rgba(220, 38, 38, 0.4);
+}
+
+input[type="file"]:hover {
+    border-color: #dc2626;
+    background: rgba(15, 23, 42, 0.9);
+}
+
+/* Number input styling */
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Select dropdown styling */
+select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23dc2626' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 16px 12px;
+    padding-right: 2.5rem;
+}
+
+/* Placeholder styling */
+::placeholder {
+    color: #64748b;
+    opacity: 1;
+}
+
+:-ms-input-placeholder {
+    color: #64748b;
+}
+
+::-ms-input-placeholder {
+    color: #64748b;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const gameIdInput = document.getElementById('game_id');
+    const gameNameInput = document.getElementById('name');
+    
+    // Auto-generate game ID from name
+    gameNameInput.addEventListener('input', function() {
+        if (!gameIdInput.value) {
+            const generatedId = this.value
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '_')
+                .replace(/^_+|_+$/g, '');
+            gameIdInput.value = generatedId;
+        }
+    });
+    
+    // Validate game ID format
+    gameIdInput.addEventListener('input', function() {
+        this.value = this.value.toLowerCase().replace(/[^a-z0-9_]/g, '');
+    });
+    
+    // File size validation
+    const fileInput = document.getElementById('game_files');
+    fileInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+            const maxSize = 16 * 1024 * 1024; // 16MB
+            if (file.size > maxSize) {
+                alert('File size exceeds 16MB limit. Please choose a smaller file.');
+                this.value = '';
+            }
+            
+            if (!file.name.toLowerCase().endsWith('.zip')) {
+                alert('Please select a ZIP file.');
+                this.value = '';
+            }
+        }
+    });
+
+    // Add loading state to form submission
+    const form = document.querySelector('.game-form');
+    form.addEventListener('submit', function() {
+        const submitBtn = form.querySelector('.submit-btn');
+        submitBtn.innerHTML = 'Adding Game...';
+        submitBtn.disabled = true;
+    });
+});
+</script>
+{% endblock %}

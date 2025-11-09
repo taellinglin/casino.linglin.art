@@ -1,0 +1,732 @@
+{% extends "base.html" %}
+
+{% block title %}Setup 2FA - Tribal Crypto Casino{% endblock %}
+
+{% block content %}
+<div class="twofa-container">
+    <!-- Header -->
+    <div class="twofa-header">
+        <div class="twofa-icon">🔐</div>
+        <h1>Setup Two-Factor Authentication</h1>
+        <p>Protect your account with an extra layer of security</p>
+    </div>
+
+    <!-- Update your progress steps -->
+    <div class="twofa-steps">
+        <div class="step active">
+            <div class="step-dot"></div>
+            <span class="step-label">Scan QR Code</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step">
+            <div class="step-dot"></div>
+            <span class="step-label">Verify Code</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step">
+            <div class="step-dot"></div>
+            <span class="step-label">Success</span>
+        </div>
+    </div>
+
+
+
+    <div class="twofa-content">
+        <!-- QR Code Section -->
+        <div class="twofa-card dark-card">
+            <div class="card-title">
+                <span class="title-icon">📱</span>
+                <h2>Scan QR Code</h2>
+            </div>
+            <div class="card-content">
+                <p class="card-description">Open your authenticator app and scan the QR code below</p>
+                
+                <div class="qr-section">
+                    <div class="qr-wrapper">
+                        <img src="data:image/png;base64,{{ qr_code|b64encode }}" alt="2FA QR Code" class="qr-code">
+                    </div>
+                    
+                    <div class="secret-section">
+                        <p class="secret-label">Or enter this secret key manually:</p>
+                        <div class="secret-display">
+                            <code id="secret-text">{{ secret }}</code>
+                            <button onclick="copySecret()" class="secret-copy-btn">
+                                <span class="copy-icon">📋</span>
+                                <span class="copy-text">Copy</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Verification Section -->
+        <div class="twofa-card dark-card">
+            <div class="card-title">
+                <span class="title-icon">✅</span>
+                <h2>Verify Setup</h2>
+            </div>
+            <div class="card-content">
+                <p class="card-description">Enter the 6-digit code from your authenticator app</p>
+                
+                <form id="verify-2fa-form" class="verification-form">
+
+                    <div class="input-group">
+                        <input type="text" 
+                               name="token" 
+                               class="verification-input" 
+                               pattern="[0-9]{6}" 
+                               maxlength="6" 
+                               placeholder="000000" 
+                               required
+                               autocomplete="one-time-code">
+                        <div class="input-underline"></div>
+                    </div>
+                    <div class="input-hint">Codes refresh every 30 seconds</div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">
+                            <span class="btn-text">Enable 2FA</span>
+                            <span class="btn-loading" style="display: none;">
+                                <div class="spinner"></div>
+                                Verifying...
+                            </span>
+                        </button>
+                        <a href="{{ url_for('dashboard') }}" class="btn-secondary">Skip for now</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Add this success section that will be shown after verification -->
+    <div id="success-section" class="twofa-card dark-card" style="display: none;">
+        <div class="card-title">
+            <span class="title-icon">🎉</span>
+            <h2>2FA Enabled Successfully!</h2>
+        </div>
+        <div class="card-content">
+            <div class="success-message">
+                <div class="success-icon">✅</div>
+                <h3>Two-Factor Authentication is now active</h3>
+                <p>Your account is now protected with an extra layer of security.</p>
+                <div class="success-tips">
+                    <div class="tip">• Save your backup codes in a secure location</div>
+                    <div class="tip">• You'll need your authenticator app to log in</div>
+                    <div class="tip">• Keep your phone secure and backed up</div>
+                </div>
+                <button onclick="redirectToDashboard()" class="btn-primary">
+                    <span class="btn-text">Continue to Dashboard</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Recommended Apps -->
+    <div class="twofa-card dark-card apps-card">
+        <div class="card-title">
+            <span class="title-icon">📲</span>
+            <h2>Recommended Apps</h2>
+        </div>
+        <div class="apps-grid">
+            <div class="app-card">
+                <div class="app-icon">🔐</div>
+                <h4>Google Authenticator</h4>
+                <p>Free • Simple • Secure</p>
+            </div>
+            <div class="app-card">
+                <div class="app-icon">☁️</div>
+                <h4>Authy</h4>
+                <p>Backup • Multi-device</p>
+            </div>
+            <div class="app-card">
+                <div class="app-icon">🔒</div>
+                <h4>Microsoft Authenticator</h4>
+                <p>Push notifications • Backup</p>
+            </div>
+            <div class="app-card">
+                <div class="app-icon">⚡</div>
+                <h4>LastPass Authenticator</h4>
+                <p>One-tap • Backup</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Tips -->
+    <div class="security-tips">
+        <div class="tip">
+            <span class="tip-bullet">💡</span>
+            <span>Save your secret key in a secure location</span>
+        </div>
+        <div class="tip">
+            <span class="tip-bullet">⏰</span>
+            <span>Codes refresh every 30 seconds</span>
+        </div>
+        <div class="tip">
+            <span class="tip-bullet">📱</span>
+            <span>Keep your authenticator app backed up</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function copySecret() {
+        const secret = '{{ secret }}';
+        const copyBtn = event.target.closest('.secret-copy-btn');
+        
+        navigator.clipboard.writeText(secret).then(() => {
+            const originalText = copyBtn.querySelector('.copy-text').textContent;
+            copyBtn.querySelector('.copy-text').textContent = 'Copied!';
+            copyBtn.style.background = '#22c55e';
+            
+            setTimeout(() => {
+                copyBtn.querySelector('.copy-text').textContent = originalText;
+                copyBtn.style.background = '';
+            }, 2000);
+        }).catch(() => {
+            showAlert('Failed to copy secret key', 'error');
+        });
+    }
+
+    document.getElementById('verify-2fa-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        console.log('📝 Form submission started'); // Debug log
+        
+        const form = e.target;
+        const button = form.querySelector('button[type="submit"]');
+        const buttonText = button.querySelector('.btn-text');
+        const buttonLoading = button.querySelector('.btn-loading');
+        const tokenInput = form.querySelector('input[name="token"]');
+        
+        const token = tokenInput.value.trim();
+        console.log('🔢 Token value:', token); // Debug log
+        
+        if (!/^\d{6}$/.test(token)) {
+            console.log('❌ Invalid token format'); // Debug log
+            showAlert('Please enter a valid 6-digit code', 'error');
+            tokenInput.focus();
+            return;
+        }
+        
+        // Show loading state
+        button.disabled = true;
+        buttonText.style.display = 'none';
+        buttonLoading.style.display = 'flex';
+        
+        try {
+            const formData = new FormData(form);
+            console.log('📦 FormData created, sending request to /enable-2fa'); // Debug log
+            
+            const response = await fetch('/enable-2fa', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            
+            console.log('📡 Response received, status:', response.status); // Debug log
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const result = await response.json();
+            console.log('📊 Response data:', result); // Debug log
+            
+            if (result.success) {
+                console.log('✅ 2FA enabled successfully'); // Debug log
+                showAlert('✅ ' + result.message, 'success');
+                // Update progress step
+                document.querySelectorAll('.step')[1].classList.add('active');
+                
+                // Show success message for longer before redirect
+                setTimeout(() => {
+                    showAlert('✅ Redirecting to dashboard...', 'success');
+                }, 1000);
+                
+                // Redirect after longer delay to see the message
+                setTimeout(() => {
+                    window.location.href = result.redirect || "{{ url_for('dashboard') }}";
+                }, 3000);
+            } else {
+                console.log('❌ 2FA enable failed:', result.error); // Debug log
+                showAlert('❌ ' + result.error, 'error');
+                tokenInput.focus();
+                tokenInput.select();
+            }
+        } catch (error) {
+            console.error('💥 2FA Enable Error:', error); // Debug log
+            if (error.name === 'TypeError' || error.message.includes('NetworkError')) {
+                showAlert('❌ Network error. Please check your connection and try again.', 'error');
+            } else {
+                showAlert('❌ An unexpected error occurred. Please try again.', 'error');
+            }
+        } finally {
+            button.disabled = false;
+            buttonText.style.display = 'flex';
+            buttonLoading.style.display = 'none';
+        }
+    });
+    // Auto-submit when 6 digits are entered
+    document.addEventListener('DOMContentLoaded', function() {
+        const tokenInput = document.querySelector('input[name="token"]');
+        if (tokenInput) {
+            tokenInput.focus();
+            
+            tokenInput.addEventListener('input', function() {
+                // Remove any non-digit characters
+                this.value = this.value.replace(/\D/g, '');
+                
+                // Limit to 6 digits
+                if (this.value.length > 6) {
+                    this.value = this.value.slice(0, 6);
+                }
+                
+                // Auto-submit when 6 digits are entered
+                if (this.value.length === 6) {
+                    document.getElementById('verify-2fa-form').dispatchEvent(new Event('submit'));
+                }
+            });
+            
+            // Allow paste event
+            tokenInput.addEventListener('paste', function(e) {
+                e.preventDefault();
+                const pastedData = e.clipboardData.getData('text');
+                const numbersOnly = pastedData.replace(/\D/g, '').slice(0, 6);
+                this.value = numbersOnly;
+                
+                if (numbersOnly.length === 6) {
+                    document.getElementById('verify-2fa-form').dispatchEvent(new Event('submit'));
+                }
+            });
+        }
+    });
+
+    function showAlert(message, type) {
+        const existingAlert = document.querySelector('.alert-toast');
+        if (existingAlert) {
+            existingAlert.remove();
+        }
+        
+        const alert = document.createElement('div');
+        alert.className = `alert-toast alert-${type}`;
+        alert.innerHTML = `
+            <div class="alert-icon">${type === 'success' ? '✅' : '❌'}</div>
+            <div class="alert-message">${message}</div>
+        `;
+        
+        document.body.appendChild(alert);
+        
+        setTimeout(() => {
+            if (alert.parentNode) {
+                alert.remove();
+            }
+        }, 5000);
+    }
+</script>
+
+<style>
+    .twofa-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+        background: rgba(10, 10, 10, 0);
+        min-height: 100vh;
+        color: #e0e0e0;
+    }
+
+    .twofa-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .twofa-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    .twofa-header h1 {
+        font-size: 2.5rem;
+        color: #8b0000;
+        margin-bottom: 0.5rem;
+        font-weight: 700;
+    }
+
+    .twofa-header p {
+        color: #888;
+        font-size: 1.1rem;
+    }
+
+    /* Progress Steps */
+    .twofa-steps {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 3rem;
+        gap: 1rem;
+    }
+
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .step-dot {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #333;
+        border: 2px solid #444;
+        transition: all 0.3s ease;
+    }
+
+    .step.active .step-dot {
+        background: #8b0000;
+        border-color: #ff4444;
+        box-shadow: 0 0 10px rgba(139, 0, 0, 0.5);
+    }
+
+    .step-label {
+        color: #666;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .step.active .step-label {
+        color: #8b0000;
+    }
+
+    .step-connector {
+        width: 80px;
+        height: 2px;
+        background: #333;
+        margin: 0 1rem;
+    }
+
+    /* Main Content */
+    .twofa-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    @media (max-width: 968px) {
+        .twofa-content {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Cards */
+    .dark-card {
+        background: #1a1a1a;
+        border: 1px solid #2a2a2a;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-title {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid #2a2a2a;
+        padding-bottom: 1rem;
+    }
+
+    .title-icon {
+        font-size: 1.5rem;
+    }
+
+    .card-title h2 {
+        color: #8b0000;
+        margin: 0;
+        font-size: 1.5rem;
+    }
+
+    .card-description {
+        color: #aaa;
+        margin-bottom: 2rem;
+        line-height: 1.5;
+    }
+
+    /* QR Code */
+    .qr-wrapper {
+        background: #000;
+        padding: 2rem;
+        border-radius: 12px;
+        border: 2px solid #8b0000;
+        display: inline-block;
+        margin-bottom: 2rem;
+    }
+
+    .qr-code {
+        width: 250px;
+        height: 250px;
+        filter: invert(0) hue-rotate(0deg) brightness(1) contrast(1);
+    }
+
+    /* Secret Display */
+    .secret-display {
+        display: flex;
+        align-items: center;
+        background: #000;
+        border: 1px solid #333;
+        border-radius: 8px;
+        padding: 1rem;
+        gap: 1rem;
+    }
+
+    #secret-text {
+        flex: 1;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+        color: #8b0000;
+        font-weight: 600;
+        word-break: break-all;
+    }
+
+    .secret-copy-btn {
+        background: #8b0000;
+        border: none;
+        border-radius: 6px;
+        color: white;
+        padding: 0.5rem 1rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: background 0.3s ease;
+        font-size: 0.9rem;
+    }
+
+    .secret-copy-btn:hover {
+        background: #a52a2a;
+    }
+
+    /* Verification Form */
+    .input-group {
+        position: relative;
+        margin-bottom: 0.5rem;
+    }
+
+    .verification-input {
+        width: 100%;
+        background: #000;
+        border: 1px solid #333;
+        border-radius: 8px;
+        padding: 1rem;
+        font-size: 1.5rem;
+        text-align: center;
+        letter-spacing: 0.5rem;
+        color: #8b0000;
+        font-weight: 700;
+        transition: all 0.3s ease;
+    }
+
+    .verification-input:focus {
+        outline: none;
+        border-color: #8b0000;
+        box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.2);
+    }
+
+    .input-underline {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: #8b0000;
+        transition: width 0.3s ease;
+    }
+
+    .verification-input:focus + .input-underline {
+        width: 100%;
+    }
+
+    .input-hint {
+        color: #666;
+        font-size: 0.875rem;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    /* Buttons */
+    .form-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .btn-primary, .btn-secondary {
+        padding: 1rem 2rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #8b0000, #a52a2a);
+        color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        background: linear-gradient(135deg, #a52a2a, #8b0000);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(139, 0, 0, 0.3);
+    }
+
+    .btn-secondary {
+        background: #2a2a2a;
+        color: #aaa;
+        border: 1px solid #333;
+    }
+
+    .btn-secondary:hover {
+        background: #333;
+        color: #fff;
+    }
+
+    .btn-primary:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Spinner */
+    .spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid transparent;
+        border-top: 2px solid #fff;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Apps Grid */
+    .apps-card {
+        margin-bottom: 2rem;
+    }
+
+    .apps-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .apps-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    .app-card {
+        background: #000;
+        border: 1px solid #2a2a2a;
+        border-radius: 8px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    .app-card:hover {
+        border-color: #8b0000;
+        transform: translateY(-2px);
+    }
+
+    .app-icon {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    .app-card h4 {
+        color: #8b0000;
+        margin: 0 0 0.5rem 0;
+        font-size: 1rem;
+    }
+
+    .app-card p {
+        color: #666;
+        margin: 0;
+        font-size: 0.875rem;
+    }
+
+    /* Security Tips */
+    .security-tips {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .tip {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .tip-bullet {
+        font-size: 1.1rem;
+    }
+
+    /* Alert Toast */
+    .alert-toast {
+        position: fixed;
+        top: 2rem;
+        right: 2rem;
+        background: #1a1a1a;
+        border: 1px solid #2a2a2a;
+        border-left: 4px solid #8b0000;
+        border-radius: 8px;
+        padding: 1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        animation: slideIn 0.3s ease;
+    }
+
+    .alert-success {
+        border-left-color: #22c55e;
+    }
+
+    .alert-error {
+        border-left-color: #ef4444;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+</style>
+{% endblock %}

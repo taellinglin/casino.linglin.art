@@ -1,0 +1,785 @@
+{% extends "base.html" %}
+
+{% block title %}【灵国】🌙 Luna Casino - Home{% endblock %}
+
+{% block content %}
+<div class="minimal-homepage">
+    <!-- Hero Section with Animated Logo -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <div class="hero-title">
+                <!-- Solid readable text -->
+                <div class="text-solid">Luna Casino</div>
+                
+                <!-- Scrolling gradient fill -->
+                <div class="text-marquee">Luna Casino</div>
+                
+                <!-- Animated stroke -->
+                <div class="text-stroke">Luna Casino</div>
+                
+                <!-- Sparkles -->
+                <div class="sparkle-container">
+                    <div class="sparkle sparkle-1"></div>
+                    <div class="sparkle sparkle-2"></div>
+                    <div class="sparkle sparkle-3"></div>
+                    <div class="sparkle sparkle-4"></div>
+                    <div class="sparkle sparkle-5"></div>
+                    <div class="sparkle sparkle-6"></div>
+                </div>
+            </div>
+            <p class="hero-subtitle">Experience the Future of Gaming with Luna Coin</p>
+            
+            <div class="hero-cta">
+                {% if current_user.is_authenticated %}
+                    {% if current_user.casino_wallet and current_user.casino_wallet.casino_chips > 0 %}
+                        <a href="{{ url_for('games') }}" class="cta-btn primary">Play Now</a>
+                    {% else %}
+                        <a href="{{ url_for('wallet_page') }}" class="cta-btn primary">Load Up Wallet</a>
+                    {% endif %}
+                    <a href="{{ url_for('dashboard') }}" class="cta-btn secondary">Dashboard</a>
+                {% else %}
+                    <a href="{{ url_for('register') }}" class="cta-btn primary">Get Started</a>
+                    <a href="{{ url_for('login') }}" class="cta-btn secondary">Sign In</a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Stats Grid -->
+    <section class="main-stats-section">
+        <div class="stats-grid">
+            <div class="stat-card red-panel">
+                <div class="stat-icon">👥</div>
+                <div class="stat-content">
+                    <div class="stat-value">{{ total_players }}+</div>
+                    <div class="stat-label">Players Online</div>
+                    <div class="stat-note">Live players</div>
+                </div>
+            </div>
+            
+            <div class="stat-card blue-panel">
+                <div class="stat-icon">💰</div>
+                <div class="stat-content">
+                    <div class="stat-value">{{ "%.0f"|format(total_chips) }}</div>
+                    <div class="stat-label">Chips in Play</div>
+                    <div class="stat-note">Active chips</div>
+                </div>
+            </div>
+            
+            <div class="stat-card red-panel">
+                <div class="stat-icon">👛</div>
+                <div class="stat-content">
+                    <div class="stat-value">{{ total_wallets }}</div>
+                    <div class="stat-label">Luna Wallets</div>
+                    <div class="stat-note">Active accounts</div>
+                </div>
+            </div>
+            
+            <div class="stat-card blue-panel">
+                <div class="stat-icon">🎮</div>
+                <div class="stat-content">
+                    <div class="stat-value">{{ total_games }}</div>
+                    <div class="stat-label">Games Available</div>
+                    <div class="stat-note">Live games</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Secondary Stats -->
+    <section class="secondary-stats">
+        <div class="stats-grid-large">
+            <div class="stat-card-large red-panel">
+                <div class="stat-header">
+                    <span class="stat-title">Today's Deposits</span>
+                    <span class="stat-change positive">+{{ today_deposits_count }}</span>
+                </div>
+                <div class="stat-main">
+                    <div class="stat-big">{{ "%.2f"|format(today_deposits_amount) }}</div>
+                    <div class="stat-unit">LUNA</div>
+                </div>
+                <div class="stat-footer">
+                    <span class="stat-trend">↑ {{ "%.1f"|format(today_deposits_percent) }}% from yesterday</span>
+                </div>
+            </div>
+            
+            <div class="stat-card-large blue-panel">
+                <div class="stat-header">
+                    <span class="stat-title">Active Sessions</span>
+                    <span class="stat-change neutral">{{ active_sessions }}</span>
+                </div>
+                <div class="stat-main">
+                    <div class="stat-big">{{ active_sessions }}</div>
+                    <div class="stat-unit">Players</div>
+                </div>
+                <div class="stat-footer">
+                    <span class="stat-trend">Live game sessions</span>
+                </div>
+            </div>
+            
+            <div class="stat-card-large red-panel">
+                <div class="stat-header">
+                    <span class="stat-title">Total Wagered</span>
+                    <span class="stat-change positive">+{{ "%.1f"|format(total_wagered_percent) }}%</span>
+                </div>
+                <div class="stat-main">
+                    <div class="stat-big">{{ "%.0f"|format(total_wagered) }}</div>
+                    <div class="stat-unit">Chips</div>
+                </div>
+                <div class="stat-footer">
+                    <span class="stat-trend">All-time total</span>
+                </div>
+            </div>
+            
+            <div class="stat-card-large blue-panel">
+                <div class="stat-header">
+                    <span class="stat-title">Avg. RTP</span>
+                    <span class="stat-change positive">+2.3%</span>
+                </div>
+                <div class="stat-main">
+                    <div class="stat-big">{{ "%.1f"|format(avg_rtp) }}</div>
+                    <div class="stat-unit">%</div>
+                </div>
+                <div class="stat-footer">
+                    <span class="stat-trend">Average return to player</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recent Activity -->
+    <section class="activity-section">
+        <div class="activity-container red-panel">
+            <div class="section-header">
+                <h3>📈 Recent Activity</h3>
+                <span class="live-badge">
+                    <span class="pulse-dot"></span>
+                    LIVE
+                </span>
+            </div>
+            <div class="activity-list">
+                {% for tx in recent_transactions %}
+                <div class="activity-item">
+                    <div class="activity-icon">💰</div>
+                    <div class="activity-details">
+                        <span class="activity-text">Player{{ tx.user_id }} deposited</span>
+                        <span class="activity-amount">{{ tx.amount_chips }} chips</span>
+                    </div>
+                    <div class="activity-time">{{ tx.created_at.strftime('%H:%M') }}</div>
+                </div>
+                {% else %}
+                <div class="activity-item">
+                    <div class="activity-icon">🌙</div>
+                    <div class="activity-details">
+                        <span class="activity-text">No recent activity</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+</div>
+
+<style>
+.minimal-homepage {
+    min-height: 100vh;
+    background: #00000000;
+    color: var(--text-white);
+    font-family: 'Arial', sans-serif;
+    padding: 40px 20px;
+}
+
+/* Enhanced Panels */
+.red-panel {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.15), rgba(220, 38, 38, 0.08));
+    border: 1px solid var(--tkd-red);
+    backdrop-filter: blur(10px);
+}
+
+.blue-panel {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.15), rgba(37, 99, 235, 0.08));
+    border: 1px solid var(--tkd-blue);
+    backdrop-filter: blur(10px);
+}
+
+/* Hero Section */
+.hero-section {
+    text-align: center;
+    padding: 60px 20px 80px;
+    position: relative;
+}
+
+.hero-content {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* Hero Title Animations */
+.hero-title {
+    font-size: 6rem;
+    font-family: "FontTitle";
+    margin-bottom: 2rem;
+    font-weight: 100;
+    letter-spacing: 2px;
+    position: relative;
+    display: inline-block;
+    animation: titleSway 8s ease-in-out infinite;
+}
+
+/* Clean text layer - solid color for readability */
+.hero-title .text-solid {
+    font-family: 'FontTitle';
+    position: relative;
+    z-index: 3;
+    color: #ffc40080;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* Scrolling marquee gradient fill */
+.hero-title .text-marquee {
+    font-family: 'FontTitle';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+        90deg,
+        var(--tkd-red) 0%,
+        var(--tkd-gold) 25%,
+        var(--tkd-blue) 50%,
+        var(--tkd-gold) 75%,
+        var(--tkd-red) 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: marqueeScroll 3s linear infinite;
+    z-index: 2;
+    opacity: 0.9;
+}
+
+/* Animated radial gradient stroke */
+.hero-title .text-stroke {
+    font-family: 'FontTitle';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    color: transparent;
+    text-shadow: 
+        2px 0 0 var(--tkd-red),
+        -2px 0 0 var(--tkd-blue),
+        0 2px 0 var(--tkd-gold),
+        0 -2px 0 var(--tkd-red),
+        2px 2px 0 var(--tkd-blue),
+        -2px -2px 0 var(--tkd-gold);
+    z-index: 1;
+    animation: strokePulse 2s ease-in-out infinite alternate;
+}
+
+/* Sparkle container */
+.hero-title .sparkle-container {
+    position: absolute;
+    top: -20px;
+    left: -20px;
+    right: -20px;
+    bottom: -20px;
+    pointer-events: none;
+    z-index: 4;
+}
+
+/* Sparkle particles */
+.sparkle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    animation: sparkleTwinkle 3s ease-in-out infinite;
+}
+
+.sparkle-1 { top: 10%; left: 5%; background: var(--tkd-gold); animation-delay: 0s; }
+.sparkle-2 { top: 20%; left: 80%; background: var(--tkd-red); animation-delay: 0.5s; }
+.sparkle-3 { top: 60%; left: 15%; background: var(--tkd-blue); animation-delay: 1s; }
+.sparkle-4 { top: 80%; left: 70%; background: var(--tkd-gold); animation-delay: 1.5s; }
+.sparkle-5 { top: 30%; left: 40%; background: var(--tkd-red); animation-delay: 2s; }
+.sparkle-6 { top: 70%; left: 90%; background: var(--tkd-blue); animation-delay: 2.5s; }
+
+/* Animations */
+@keyframes titleSway {
+    0%, 100% {
+        transform: rotate(-1deg) translateX(-2px);
+    }
+    50% {
+        transform: rotate(1deg) translateX(2px);
+    }
+}
+
+@keyframes marqueeScroll {
+    0% {
+        background-position: -200% 0%;
+    }
+    100% {
+        background-position: 200% 0%;
+    }
+}
+
+@keyframes strokePulse {
+    0% {
+        text-shadow: 
+            2px 0 0 var(--tkd-red),
+            -2px 0 0 var(--tkd-blue),
+            0 2px 0 var(--tkd-gold),
+            0 -2px 0 var(--tkd-red),
+            2px 2px 0 var(--tkd-blue),
+            -2px -2px 0 var(--tkd-gold);
+        opacity: 0.8;
+    }
+    100% {
+        text-shadow: 
+            3px 0 0 var(--tkd-red),
+            -3px 0 0 var(--tkd-blue),
+            0 3px 0 var(--tkd-gold),
+            0 -3px 0 var(--tkd-red),
+            3px 3px 0 var(--tkd-blue),
+            -3px -3px 0 var(--tkd-gold);
+        opacity: 1;
+    }
+}
+
+@keyframes sparkleTwinkle {
+    0%, 100% {
+        opacity: 0;
+        transform: scale(0) rotate(0deg);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.5) rotate(180deg);
+        box-shadow: 0 0 8px currentColor;
+    }
+}
+
+/* Subtle glow effect */
+.hero-title::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 120%;
+    height: 150%;
+    background: radial-gradient(
+        ellipse at center,
+        rgba(251, 191, 36, 0.1) 0%,
+        rgba(220, 38, 38, 0.05) 30%,
+        rgba(37, 99, 235, 0.02) 60%,
+        transparent 50%
+    );
+    z-index: 0;
+    animation: glowPulse 4s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+    0%, 100% {
+        opacity: 0.3;
+    }
+    50% {
+        opacity: 0.6;
+    }
+}
+
+.hero-subtitle {
+    font-size: 1.3rem;
+    color: var(--text-muted);
+    margin-bottom: 3rem;
+    font-weight: 300;
+}
+
+.hero-cta {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.cta-btn {
+    padding: 1rem 2.5rem;
+    border: 2px solid;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    backdrop-filter: blur(10px);
+}
+
+.cta-btn.primary {
+    background: linear-gradient(135deg, var(--tkd-red), var(--tkd-red-dark));
+    border-color: var(--tkd-red-light);
+    color: var(--text-white);
+    box-shadow: 0 4px 20px rgba(220, 38, 38, 0.4);
+}
+
+.cta-btn.secondary {
+    background: transparent;
+    border-color: var(--tkd-blue);
+    color: var(--tkd-blue-light);
+    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+}
+
+.cta-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* Main Stats Section */
+.main-stats-section {
+    margin-bottom: 3rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.stat-card {
+    padding: 2rem 1.5rem;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--text-white);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.stat-note {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+/* Secondary Stats */
+.secondary-stats {
+    margin-bottom: 3rem;
+}
+
+.stats-grid-large {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.stat-card-large {
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+
+.stat-card-large:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.stat-title {
+    font-size: 1rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.stat-change {
+    font-size: 0.8rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.stat-change.positive {
+    background: rgba(34, 197, 94, 0.2);
+    color: #22c55e;
+    border: 1px solid #22c55e;
+}
+
+.stat-change.neutral {
+    background: rgba(251, 191, 36, 0.2);
+    color: var(--tkd-gold);
+    border: 1px solid var(--tkd-gold);
+}
+
+.stat-main {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.stat-big {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: var(--text-white);
+    line-height: 1;
+}
+
+.stat-unit {
+    font-size: 1rem;
+    color: var(--text-muted);
+}
+
+.stat-footer {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.stat-trend {
+    font-style: italic;
+}
+
+/* Activity Section */
+.activity-section {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.activity-container {
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.section-header h3 {
+    color: var(--tkd-gold-light);
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.live-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--tkd-red-light);
+    font-weight: bold;
+}
+
+.pulse-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--tkd-red);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.3; }
+    100% { opacity: 1; }
+}
+
+.activity-list {
+    space-y: 0.5rem;
+}
+
+.activity-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(251, 191, 36, 0.1);
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-icon {
+    font-size: 1.3rem;
+    width: 30px;
+    text-align: center;
+}
+
+.activity-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.activity-text {
+    color: var(--text-light);
+    font-size: 0.9rem;
+}
+
+.activity-amount {
+    color: var(--tkd-gold-light);
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.activity-time {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-family: monospace;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .stats-grid-large {
+        grid-template-columns: 1fr;
+    }
+    
+    .hero-title {
+        font-size: 4rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .minimal-homepage {
+        padding: 20px 15px;
+    }
+    
+    .hero-section {
+        padding: 40px 15px 60px;
+    }
+    
+    .hero-title {
+        font-size: 3rem;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.1rem;
+    }
+    
+    .hero-cta {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .cta-btn {
+        width: 200px;
+        justify-content: center;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .stat-card {
+        padding: 1.5rem;
+    }
+    
+    .stat-card-large {
+        padding: 1.5rem;
+    }
+    
+    .activity-container {
+        padding: 1.5rem;
+    }
+    
+    .activity-item {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    
+    .stat-big {
+        font-size: 2rem;
+    }
+    
+    .stat-value {
+        font-size: 1.5rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add hover effects to cards
+    const cards = document.querySelectorAll('.stat-card, .stat-card-large');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+    
+    // Auto-scroll activity feed
+    const activityFeed = document.querySelector('.activity-list');
+    if (activityFeed && activityFeed.scrollHeight > activityFeed.clientHeight) {
+        let scrollDirection = 1;
+        setInterval(() => {
+            activityFeed.scrollTop += scrollDirection;
+            
+            if (activityFeed.scrollTop >= (activityFeed.scrollHeight - activityFeed.clientHeight - 5)) {
+                scrollDirection = -1;
+            } else if (activityFeed.scrollTop <= 5) {
+                scrollDirection = 1;
+            }
+        }, 50);
+    }
+});
+</script>
+{% endblock %}

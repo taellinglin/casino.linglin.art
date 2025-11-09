@@ -1,0 +1,532 @@
+{% extends "base.html" %}
+
+{% block title %}【灵国】🌙 Luna Casino - Login{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div class="wallet-icon">🎰</div>
+            <div class="header-text">
+                <h1>Welcome Back</h1>
+                <p>Sign in to your Luna Casino account</p>
+            </div>
+        </div>
+        <div class="clock-section">
+            <div class="clock-card blue-panel">
+                <div class="clock" id="liveClock">
+                    <div class="time" id="currentTime">00:00:00</div>
+                    <div class="date" id="currentDate">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Card -->
+    <div class="login-section">
+        <div class="wallet-card red-panel">
+            <div class="card-title">
+                <span class="title-icon">🔐</span>
+                <h2>Account Login</h2>
+            </div>
+            
+            <div class="card-content">
+                {% if error %}
+                <div class="alert-toast alert-error">
+                    <div class="alert-icon">❌</div>
+                    <div class="alert-message">{{ error }}</div>
+                </div>
+                {% endif %}
+
+                <form method="POST" class="login-form">
+                    <div class="input-group">
+                        <label for="username" class="input-label">Username</label>
+                        <input type="text" id="username" name="username" class="form-control" required 
+                               placeholder="Enter your username">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="password" class="input-label">Password</label>
+                        <input type="password" id="password" name="password" class="form-control" required 
+                               placeholder="Enter your password">
+                    </div>
+
+                    <button type="submit" class="cta-btn primary full-width">
+                        <span class="btn-text">Sign In</span>
+                    </button>
+                </form>
+
+                <div class="auth-link">
+                    Don't have an account? <a href="{{ url_for('register') }}" class="link">Register here</a>
+                </div>
+
+                <div class="responsible-gaming-info">
+                    <div class="security-status">
+                        <span class="status-icon">🎯</span>
+                        <span class="status-text">Remember: Gambling should be entertaining. Set limits and play responsibly.</span>
+                    </div>
+                    <p class="help-info">Need help? Call 1-800-GAMBLER</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --tkd-red: #dc2626;
+    --tkd-red-dark: #b91c1c;
+    --tkd-red-light: #ef4444;
+    --tkd-blue: #2563eb;
+    --tkd-blue-dark: #1d4ed8;
+    --tkd-blue-light: #3b82f6;
+    --tkd-gold: #fbbf24;
+    --tkd-gold-dark: #f59e0b;
+    --tkd-gold-light: #fcd34d;
+    --text-white: #ffffff;
+    --text-light: #f8fafc;
+    --text-muted: #cbd5e1;
+    --bg-dark: #0f172a;
+    --bg-darker: #020617;
+    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+}
+
+/* Enhanced Panels */
+.red-panel {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.2), rgba(220, 38, 38, 0.1));
+    border: 1px solid var(--tkd-red);
+    backdrop-filter: blur(10px);
+}
+
+.blue-panel {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(37, 99, 235, 0.1));
+    border: 1px solid var(--tkd-blue);
+    backdrop-filter: blur(10px);
+}
+
+.gold-panel {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.1));
+    border: 1px solid var(--tkd-gold);
+    backdrop-filter: blur(10px);
+}
+
+/* Dashboard Container */
+.dashboard-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem;
+    background: #00000000;
+    min-height: 100vh;
+    color: var(--text-white);
+    font-family: 'Font', 'Arial', sans-serif;
+    position: relative;
+}
+
+/* Header */
+.dashboard-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2rem;
+    align-items: start;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.wallet-icon {
+    font-size: 4rem;
+    filter: drop-shadow(0 0 10px rgba(220, 38, 38, 0.5));
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+.header-text h1 {
+    font-size: 2.5rem;
+    color: var(--tkd-gold-light);
+    margin: 0;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.header-text p {
+    color: var(--text-muted);
+    margin: 0.5rem 0 0 0;
+    font-size: 1.1rem;
+}
+
+/* Clock */
+.clock-card {
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.clock-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--tkd-red), var(--tkd-blue), var(--tkd-gold));
+}
+
+.clock .time {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--tkd-gold-light);
+    font-family: 'Courier New', monospace;
+    text-shadow: 0 2px 10px rgba(251, 191, 36, 0.3);
+    margin-bottom: 0.5rem;
+}
+
+.clock .date {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+/* Login Section */
+.login-section {
+    display: flex;
+    justify-content: center;
+}
+
+/* Wallet Cards */
+.wallet-card {
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+    width: 100%;
+    max-width: 500px;
+}
+
+.wallet-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+}
+
+.card-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(251, 191, 36, 0.3);
+    padding-bottom: 1rem;
+}
+
+.title-icon {
+    font-size: 1.5rem;
+}
+
+.card-title h2 {
+    color: var(--tkd-gold-light);
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+/* Forms */
+.input-group {
+    margin-bottom: 1.5rem;
+}
+
+.input-label {
+    display: block;
+    color: var(--tkd-gold-light);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.form-control {
+    width: 100%;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.8));
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 8px;
+    padding: 1rem;
+    color: var(--text-white);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--tkd-gold);
+    box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2);
+}
+
+/* CTA Buttons */
+.cta-btn {
+    padding: 1rem 2.5rem;
+    border: 2px solid;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.cta-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.cta-btn:hover::before {
+    left: 100%;
+}
+
+.cta-btn.primary {
+    background: linear-gradient(135deg, var(--tkd-red), var(--tkd-red-dark));
+    border-color: var(--tkd-red-light);
+    color: var(--text-white);
+    box-shadow: 0 4px 20px rgba(220, 38, 38, 0.4);
+}
+
+.cta-btn.secondary {
+    background: transparent;
+    border-color: var(--tkd-blue);
+    color: var(--tkd-blue-light);
+    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+}
+
+.cta-btn.gold-btn {
+    background: linear-gradient(135deg, var(--tkd-gold), var(--tkd-gold-dark));
+    border-color: var(--tkd-gold-light);
+    color: #000;
+    box-shadow: 0 4px 20px rgba(251, 191, 36, 0.3);
+    cursor: not-allowed;
+}
+
+.cta-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.cta-btn.full-width {
+    width: 100%;
+    justify-content: center;
+}
+
+/* Auth Link */
+.auth-link {
+    text-align: center;
+    margin: 1.5rem 0;
+    color: var(--text-muted);
+}
+
+.link {
+    color: var(--tkd-gold-light);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.link:hover {
+    color: var(--tkd-gold);
+    text-decoration: underline;
+}
+
+/* Responsible Gaming Info */
+.responsible-gaming-info {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(251, 191, 36, 0.2);
+}
+
+.security-status {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.8));
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    backdrop-filter: blur(10px);
+}
+
+.status-icon {
+    font-size: 1.5rem;
+}
+
+.status-text {
+    color: var(--text-white);
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.help-info {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+/* Alert Toast */
+.alert-toast {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+    border: 1px solid;
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    backdrop-filter: blur(20px);
+    font-size: 0.9rem;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from { transform: translateY(-10px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.alert-success { 
+    border-color: #22c55e; 
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.05));
+}
+
+.alert-error { 
+    border-color: #ef4444; 
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.05));
+}
+
+.alert-info { 
+    border-color: #3b82f6; 
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.05));
+}
+
+.alert-icon {
+    font-size: 1.25rem;
+}
+
+.alert-message {
+    flex: 1;
+    color: var(--text-white);
+    font-weight: 500;
+}
+
+/* Loading animations */
+.wallet-card {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .dashboard-header {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .header-content {
+        flex-direction: column;
+    }
+
+    .wallet-icon {
+        font-size: 3rem;
+    }
+
+    .header-text h1 {
+        font-size: 2rem;
+    }
+
+    .dashboard-container {
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .wallet-card {
+        padding: 1.5rem 1rem;
+    }
+    
+    .dashboard-container {
+        padding: 0.5rem;
+    }
+}
+</style>
+
+<script>
+// Live Clock
+function updateClock() {
+    const now = new Date();
+    const time = now.toLocaleTimeString('en-US', { 
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+    });
+    const date = now.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+    
+    document.getElementById('currentTime').textContent = time;
+    document.getElementById('currentDate').textContent = date;
+}
+
+// Initialize clock and animations
+document.addEventListener('DOMContentLoaded', function() {
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    const card = document.querySelector('.wallet-card');
+    if (card) {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+            card.style.transition = 'all 0.6s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, 100);
+    }
+});
+</script>
+{% endblock %}

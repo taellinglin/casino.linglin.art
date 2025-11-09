@@ -1,0 +1,487 @@
+{% extends "base.html" %}
+
+{% block title %}{{ game.name }} - Tribal Crypto Casino{% endblock %}
+
+{% block content %}
+<div class="game-container">
+    <!-- Game Header -->
+    <div class="game-header">
+        <div class="game-info">
+            <div class="game-icon">{{ game.icon }}</div>
+            <div>
+                <h1>{{ game.name }}</h1>
+                <p>{{ game.description }}</p>
+            </div>
+        </div>
+        <div class="balance-info">
+            <div class="balance-amount">{{ "%.2f"|format(chips_balance) }} chips</div>
+            <a href="{{ url_for('games') }}" class="btn-secondary">Back to Games</a>
+        </div>
+    </div>
+
+    <!-- Slot Machine -->
+    <div class="slot-machine">
+        <div class="slot-reels" id="slot-reels">
+            <div class="reel" id="reel1">🎰</div>
+            <div class="reel" id="reel2">🎰</div>
+            <div class="reel" id="reel3">🎰</div>
+        </div>
+        
+        <div class="slot-result" id="slot-result">
+            <div class="result-message" id="result-message">Place your bet and spin!</div>
+            <div class="win-amount" id="win-amount"></div>
+        </div>
+    </div>
+
+    <!-- Betting Controls -->
+    <div class="betting-controls">
+        <div class="bet-amount">
+            <label>Bet Amount:</label>
+            <div class="amount-controls">
+                <button class="btn-amount" data-action="decrease">-</button>
+                <input type="number" id="bet-amount" value="{{ game.min_bet }}" 
+                       min="{{ game.min_bet }}" max="{{ game.max_bet }}" step="10">
+                <button class="btn-amount" data-action="increase">+</button>
+            </div>
+            <div class="bet-range">
+                Min: {{ "%.0f"|format(game.min_bet) }} - Max: {{ "%.0f"|format(game.max_bet) }} chips
+            </div>
+        </div>
+
+        <button id="spin-button" class="btn-spin">
+            <span class="spin-text">🎰 SPIN 🎰</span>
+            <span class="spin-loading" style="display: none;">
+                <div class="spinner"></div>
+                Spinning...
+            </span>
+        </button>
+    </div>
+
+    <!-- Game Info -->
+    <div class="game-info-section">
+        <h3>Payouts</h3>
+        <div class="payouts-grid">
+            {% for symbol, multiplier in game.config.payouts.items() %}
+            <div class="payout-item">
+                <div class="payout-symbols">
+                    {% if symbol == 'any_three' %}
+                    Any 3 Matching
+                    {% else %}
+                    {{ symbol[:1] }}{{ symbol[1:2] }}{{ symbol[2:3] }}
+                    {% endif %}
+                </div>
+                <div class="payout-multiplier">{{ multiplier }}x</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const gameId = {{ game.id }};
+    let currentBalance = {{ chips_balance }};
+
+    // Bet amount controls
+    document.querySelectorAll('.btn-amount').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const input = document.getElementById('bet-amount');
+            const step = parseInt(input.step) || 10;
+            const min = parseInt(input.min) || 1;
+            const max = parseInt(input.max) || 1000;
+            let value = parseInt(input.value) || min;
+            
+            if (this.dataset.action === 'increase') {
+                value = Math.min(value + step, max);
+            } else {
+                value = Math.max(value - step, min);
+            }
+            
+            input.value = value;
+        });
+    });
+
+    // Spin button
+    document.getElementById('spin-button').addEventListener('click', async function() {
+        const button = this;
+        const spinText = button.querySelector('.spin-text');
+        const spinLoading = button.querySelector('.spin-loading');
+        const betAmount = parseInt(document.getElementById('bet-amount').value);
+        
+        if (betAmount > currentBalance) {
+            showAlert('Insufficient chips!', 'error');
+            return;
+        }
+        
+        // Show loading
+        button.disabled = true;
+        spinText.style.display = 'none';
+        spinLoading.style.display = 'flex';
+        
+        try {
+            const response = await fetch(`/api/game/${gameId}/play`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    bet_amount: betAmount
+                })
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                // Animate the reels
+                await animateReels(result.result.reels);
+                
+                // Show result
+                if (result.result.is_win) {
+                    document.getElementById('result-message').textContent = 'WINNER!';
+                    document.getElementById('win-amount').textContent = `+${result.result.win_amount} chips!`;
+                    document.getElementById('win-amount').style.display = 'block';
+                    showAlert(`You won ${result.result.win_amount} chips!`, 'success');
+                } else {
+                    document.getElementById('result-message').textContent = 'Try again!';
+                    document.getElementById('win-amount').style.display = 'none';
+                }
+                
+                // Update balance
+                currentBalance = result.new_balance;
+                document.querySelector('.balance-amount').textContent = `${currentBalance.toFixed(2)} chips`;
+                
+            } else {
+                showAlert(result.error, 'error');
+            }
+            
+        } catch (error) {
+            console.error('Spin error:', error);
+            showAlert('Network error. Please try again.', 'error');
+        } finally {
+            button.disabled = false;
+            spinText.style.display = 'flex';
+            spinLoading.style.display = 'none';
+        }
+    });
+
+    // Reel animation
+    async function animateReels(finalReels) {
+        const reels = document.querySelectorAll('.reel');
+        const symbols = {{ game.config.symbols|tojson }};
+        
+        for (let i = 0; i < reels.length; i++) {
+            const reel = reels[i];
+            const duration = 1000 + (i * 500); // Staggered animation
+            
+            // Spin animation
+            let spinCount = 0;
+            const spinInterval = setInterval(() => {
+                reel.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                spinCount++;
+                
+                if (spinCount > 10) { // Stop after some spins
+                    clearInterval(spinInterval);
+                    reel.textContent = finalReels[i];
+                }
+            }, 100);
+            
+            // Wait for this reel to finish
+            await new Promise(resolve => setTimeout(resolve, duration));
+        }
+    }
+
+    function showAlert(message, type) {
+        // Use your existing alert system
+        const existingAlert = document.querySelector('.alert-toast');
+        if (existingAlert) {
+            existingAlert.remove();
+        }
+        
+        const alert = document.createElement('div');
+        alert.className = `alert-toast alert-${type}`;
+        alert.innerHTML = `
+            <div class="alert-icon">${type === 'success' ? '✅' : '❌'}</div>
+            <div class="alert-message">${message}</div>
+        `;
+        
+        document.body.appendChild(alert);
+        
+        setTimeout(() => {
+            if (alert.parentNode) {
+                alert.remove();
+            }
+        }, 3000);
+    }
+</script>
+
+<style>
+    .game-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 2rem;
+        color: #e0e0e0;
+    }
+
+    .game-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .game-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .game-icon {
+        font-size: 3rem;
+    }
+
+    .game-info h1 {
+        color: #8b0000;
+        margin: 0;
+        font-size: 2rem;
+    }
+
+    .game-info p {
+        color: #aaa;
+        margin: 0;
+    }
+
+    .balance-info {
+        text-align: right;
+    }
+
+    .balance-amount {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #8b0000;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Slot Machine */
+    .slot-machine {
+        background: #1a1a1a;
+        border: 3px solid #8b0000;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .slot-reels {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .reel {
+        width: 100px;
+        height: 100px;
+        background: #000;
+        border: 2px solid #333;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        transition: all 0.3s ease;
+    }
+
+    .slot-result {
+        padding: 1rem;
+        background: #000;
+        border-radius: 8px;
+        border: 1px solid #333;
+    }
+
+    .result-message {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #8b0000;
+        margin-bottom: 0.5rem;
+    }
+
+    .win-amount {
+        font-size: 1.25rem;
+        color: #22c55e;
+        font-weight: bold;
+        display: none;
+    }
+
+    /* Betting Controls */
+    .betting-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 2rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .bet-amount {
+        flex: 1;
+    }
+
+    .bet-amount label {
+        display: block;
+        color: #aaa;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+    }
+
+    .amount-controls {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .btn-amount {
+        background: #8b0000;
+        border: none;
+        border-radius: 6px;
+        color: white;
+        width: 40px;
+        height: 40px;
+        font-size: 1.25rem;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+
+    .btn-amount:hover {
+        background: #a52a2a;
+    }
+
+    #bet-amount {
+        background: #000;
+        border: 1px solid #333;
+        border-radius: 6px;
+        color: #e0e0e0;
+        padding: 0.5rem;
+        text-align: center;
+        font-size: 1.1rem;
+        width: 100px;
+    }
+
+    .bet-range {
+        color: #666;
+        font-size: 0.875rem;
+    }
+
+    .btn-spin {
+        background: linear-gradient(135deg, #8b0000, #a52a2a);
+        border: none;
+        border-radius: 50px;
+        color: white;
+        padding: 1rem 3rem;
+        font-size: 1.5rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-width: 200px;
+    }
+
+    .btn-spin:hover:not(:disabled) {
+        transform: scale(1.05);
+        box-shadow: 0 0 20px rgba(139, 0, 0, 0.5);
+    }
+
+    .btn-spin:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
+    /* Game Info */
+    .game-info-section {
+        background: #1a1a1a;
+        border: 1px solid #2a2a2a;
+        border-radius: 12px;
+        padding: 1.5rem;
+    }
+
+    .game-info-section h3 {
+        color: #8b0000;
+        margin-bottom: 1rem;
+        font-size: 1.25rem;
+    }
+
+    .payouts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+
+    .payout-item {
+        background: #000;
+        border: 1px solid #333;
+        border-radius: 8px;
+        padding: 1rem;
+        text-align: center;
+    }
+
+    .payout-symbols {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .payout-multiplier {
+        color: #22c55e;
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+
+    /* Spinner */
+    .spinner {
+        width: 20px;
+        height: 20px;
+        border: 2px solid transparent;
+        border-top: 2px solid #fff;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+        margin-right: 0.5rem;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 768px) {
+        .game-header {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .balance-info {
+            text-align: center;
+        }
+        
+        .betting-controls {
+            flex-direction: column;
+        }
+        
+        .btn-spin {
+            width: 100%;
+        }
+        
+        .slot-reels {
+            gap: 0.5rem;
+        }
+        
+        .reel {
+            width: 80px;
+            height: 80px;
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}

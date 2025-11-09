@@ -1,0 +1,138 @@
+<!-- templates/admin/edit_game.html -->
+{% extends "base.html" %}
+
+{% block title %}【灵国】✏️ Edit {{ game.name }} - Luna Casino{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div class="wallet-icon">✏️</div>
+            <div class="header-text">
+                <h1>Edit Game</h1>
+                <p>Modify {{ game.name }} settings</p>
+            </div>
+        </div>
+        <div class="admin-actions">
+            <a href="{{ url_for('admin_games') }}" class="cta-btn secondary">
+                <span class="btn-icon">←</span>
+                Back to Games
+            </a>
+        </div>
+    </div>
+
+    <div class="wallet-card blue-panel">
+        <div class="card-title">
+            <span class="title-icon">🎮</span>
+            <h2>{{ game.name }}</h2>
+        </div>
+        
+        <div class="card-content">
+            <form method="POST" id="editGameForm">
+                <div class="game-info-banner red-panel">
+                    <div class="banner-content">
+                        <strong>Game Name:</strong> {{ game.id }}
+                        <span class="banner-separator">•</span>
+                        <strong>Created:</strong> {{ game.created_at.strftime('%Y-%m-%d') if game.created_at else 'Unknown' }}
+                        {% if game.updated_at %}
+                        <span class="banner-separator">•</span>
+                        <strong>Last Updated:</strong> {{ game.updated_at.strftime('%Y-%m-%d') }}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label class="input-label">Game Name *</label>
+                        <input type="text" name="name" class="form-input" 
+                               value="{{ game.name }}" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Icon</label>
+                        <input type="text" name="icon" class="form-input" 
+                               value="{{ game.icon }}" placeholder="e.g., 🎰">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Category</label>
+                        <select name="category" class="form-control" required>
+                            <option value="slots" {{ 'selected' if game.category == 'slots' }}>Slots</option>
+                            <option value="dice" {{ 'selected' if game.category == 'dice' }}>Dice</option>
+                            <option value="cards" {{ 'selected' if game.category == 'cards' }}>Card Games</option>
+                            <option value="table" {{ 'selected' if game.category == 'table' }}>Table Games</option>
+                            <option value="other" {{ 'selected' if game.category == 'other' }}>Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Template File</label>
+                        <input type="text" name="template_file" class="form-input" 
+                               value="{{ game.template_file }}" placeholder="e.g., luna_slots.html">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Description</label>
+                    <textarea name="description" class="form-input" rows="3">{{ game.description }}</textarea>
+                </div>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label class="input-label">Minimum Bet *</label>
+                        <input type="number" name="min_bet" class="form-input" 
+                               value="{{ game.min_bet }}" min="1" step="1" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Maximum Bet *</label>
+                        <input type="number" name="max_bet" class="form-input" 
+                               value="{{ game.max_bet }}" min="1" step="1" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">RTP (%) *</label>
+                        <input type="number" name="rtp" class="form-input" 
+                               value="{{ game.rtp }}" min="1" max="100" step="0.1" required>
+                    </div>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" name="is_active" id="is_active" {{ 'checked' if game.is_active }}>
+                    <label for="is_active" class="checkbox-label">
+                        Game is active and available to players
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="cta-btn primary">
+                        <span class="btn-text">💾 Save Changes</span>
+                    </button>
+                    <a href="{{ url_for('admin_games') }}" class="cta-btn secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.game-info-banner {
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.banner-content {
+    color: var(--text-light);
+    font-size: 0.9rem;
+}
+
+.banner-separator {
+    margin: 0 0.5rem;
+    color: var(--tkd-gold);
+}
+</style>
+{% endblock %}

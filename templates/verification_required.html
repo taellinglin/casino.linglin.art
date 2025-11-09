@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification Required - Tribal Crypto Casino</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="navbar-brand">🎰 Tribal Crypto Casino</a>
+    </nav>
+
+    <main class="container">
+        <div class="card text-center" style="max-width: 600px; margin: 50px auto;">
+            <div class="header">
+                <h1 class="title" style="color: #ff6b6b;">🔒 Verification Required</h1>
+                <p class="subtitle">Additional verification needed for gambling access</p>
+            </div>
+            
+            <div class="alert alert-warning">
+                <h3>Account Verification Pending</h3>
+                <p>Your account requires additional verification before you can access gambling features.</p>
+                <p>This is a security measure to ensure compliance with gambling regulations.</p>
+            </div>
+
+            <div class="responsible-gaming-info">
+                <h4>What's needed?</h4>
+                <ul style="text-align: left; display: inline-block;">
+                    <li>Age verification (21+ required)</li>
+                    <li>Location confirmation</li>
+                    <li>Identity verification</li>
+                </ul>
+            </div>
+
+            <div class="btn-group mt-3">
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+                <a href="mailto:support@tribalcrypto.casino" class="btn btn-primary">Contact Support</a>
+            </div>
+
+            <div class="footer mt-3">
+                <p><strong>Responsible Gaming Hotline: 1-800-GAMBLER</strong></p>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

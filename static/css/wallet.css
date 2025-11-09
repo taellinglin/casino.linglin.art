@@ -1,0 +1,101 @@
+/* static/css/wallet.css */
+.wallet-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.balance-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.balance-amount {
+    font-size: 3rem;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.balance-label {
+    font-size: 1.2rem;
+    opacity: 0.9;
+}
+
+.deposit-section {
+    background: rgba(248, 249, 250, 0.1);
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border-color);
+}
+
+.address-box {
+    background: rgba(233, 236, 239, 0.1);
+    padding: 20px;
+    border-radius: 10px;
+    word-break: break-all;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    margin: 15px 0;
+    border: 1px solid var(--border-color);
+}
+
+.qr-code-container {
+    text-align: center;
+    margin: 20px 0;
+}
+
+.qr-code-container img {
+    border: 2px solid var(--primary-red);
+    border-radius: 10px;
+    padding: 10px;
+    background: white;
+}
+
+.transaction-history {
+    margin-top: 30px;
+}
+
+.transaction-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.transaction-amount {
+    font-weight: bold;
+}
+
+.transaction-amount.positive {
+    color: var(--success-color);
+}
+
+.transaction-amount.negative {
+    color: var(--error-color);
+}
+
+.transaction-status {
+    padding: 4px 12px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.status-pending { background: var(--warning-color); color: #000; }
+.status-confirmed { background: var(--success-color); color: #000; }
+.status-failed { background: var(--error-color); color: #fff; }
+
+.wallet-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+}

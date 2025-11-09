@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}【灵国】Luna Casino{% endblock %}</title>
+    
+    <!-- Static CSS Files -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/wallet.css') }}">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="navbar-brand">
+            【灵国】🌙 Luna Casino
+        </a>
+        <ul class="navbar-nav ">
+            {% if current_user.is_authenticated %}
+                {% if current_user.is_admin %}
+                    <li><a href="{{ url_for('admin_dashboard') }}">Admin</a></li>
+                {% endif %}
+                <li><a href="{{ url_for('games') }}">Games</a></li>
+                <li><a href="{{ url_for('wallet_page') }}">Wallet</a></li>
+                <li><a href="{{ url_for('responsible_gaming') }}">Responsible Gaming</a></li>
+                <li><a href="{{ url_for('logout') }}">Logout ({{ current_user.username }})</a></li>
+            {% else %}
+                <li><a href="{{ url_for('login') }}">Login</a></li>
+                <li><a href="{{ url_for('register') }}">Register</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2025 Luna Crypto Casino. All rights reserved. | Play Responsibly</p>
+        <p>Powered by Luna Coin • <a href="https://linglin.art/luna-coin">Luna Coin Apps</a></p>
+    </footer>
+
+
+    
+    <!-- Static JS Files -->
+    {% block scripts %}{% endblock %}
+    <!-- In your HTML file -->
+    <script type="importmap">
+    {
+    "imports": {
+        "assert": "https://esm.sh/assert@2.0.0"
+    }
+    }
+    </script>
+    <script type="module">
+        import * as gameEngine from 'https://esm.sh/@endo/eventual-send';
+        // Endo is designed for SES environments
+    </script>
+
+
+    <script src="/static/games/luna_slots/js/game.js"></script>
+
+<!-- Animated background elements -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="grid-lines"></div>
+<div class="light-beam light-beam-1"></div>
+<div class="light-beam light-beam-2"></div>
+<div class="light-beam light-beam-3"></div>
+
+<!-- Sparkle particles -->
+<div class="sparkle" style="top: 15%; left: 25%;"></div>
+<div class="sparkle" style="top: 75%; left: 15%;"></div>
+<div class="sparkle" style="top: 35%; left: 85%;"></div>
+<div class="sparkle" style="top: 85%; left: 75%;"></div>
+<div class="sparkle" style="top: 45%; left: 45%;"></div>
+</body>
+</html>

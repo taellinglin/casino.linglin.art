@@ -1,0 +1,1106 @@
+{% extends "base.html" %}
+
+{% block title %}【灵国】🛡️ Responsible Gaming - Luna Casino{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div class="wallet-icon">🛡️</div>
+            <div class="header-text">
+                <h1>Responsible Gaming</h1>
+                <p>Your safety and well-being are our top priority</p>
+            </div>
+        </div>
+        <div class="clock-section">
+            <div class="clock-card blue-panel">
+                <div class="clock" id="liveClock">
+                    <div class="time" id="currentTime">00:00:00</div>
+                    <div class="date" id="currentDate">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="wallet-stats">
+        <div class="stat-panel red-panel">
+            <div class="stat-value">${{ user.deposit_limit }}</div>
+            <div class="stat-label">Daily Deposit Limit</div>
+            <div class="stat-note">Maximum daily deposit</div>
+        </div>
+        <div class="stat-panel blue-panel">
+            <div class="stat-value">{{ user.session_time_limit }} min</div>
+            <div class="stat-label">Session Time Limit</div>
+            <div class="stat-note">Maximum play time</div>
+        </div>
+        <div class="stat-panel red-panel">
+            <div class="stat-value">
+                {% if user.self_excluded %}
+                    <span style="color: #ef4444;">SELF-EXCLUDED</span>
+                {% elif user.temp_break %}
+                    <span style="color: #f59e0b;">ON BREAK</span>
+                {% else %}
+                    <span style="color: #22c55e;">ACTIVE</span>
+                {% endif %}
+            </div>
+            <div class="stat-label">Account Status</div>
+            <div class="stat-note">Current status</div>
+        </div>
+        <div class="stat-panel blue-panel">
+            <div class="stat-value">{{ user.loss_limit if user.loss_limit else 500 }}$</div>
+            <div class="stat-label">Daily Loss Limit</div>
+            <div class="stat-note">Maximum daily loss</div>
+        </div>
+    </div>
+
+    <!-- Action Tabs -->
+    <div class="action-tabs">
+        <button class="tab-btn active" onclick="showActionTab('limits')">
+            <span class="tab-icon">🎯</span>
+            Gaming Limits
+        </button>
+        <button class="tab-btn" onclick="showActionTab('break')">
+            <span class="tab-icon">⏸️</span>
+            Take a Break
+        </button>
+        <button class="tab-btn" onclick="showActionTab('exclusion')">
+            <span class="tab-icon">🚫</span>
+            Self-Exclusion
+        </button>
+        <button class="tab-btn" onclick="showActionTab('resources')">
+            <span class="tab-icon">📞</span>
+            Support Resources
+        </button>
+    </div>
+
+    <!-- Tab Contents -->
+    <div class="tab-contents">
+        <!-- Gaming Limits Tab -->
+        <div id="limits-tab" class="tab-content active">
+            <div class="wallet-card red-panel">
+                <div class="card-title">
+                    <span class="title-icon">🎯</span>
+                    <h2>Set Your Gaming Limits</h2>
+                </div>
+                
+                <div class="card-content">
+                    <p class="exchange-rate">Control your gaming experience by setting personal limits</p>
+                    
+                    <form id="limits-form">
+                        <div class="input-grid">
+                            <div class="input-group">
+                                <label class="input-label">Daily Deposit Limit ($)</label>
+                                <input type="number" name="deposit_limit" class="form-input" 
+                                       value="{{ user.deposit_limit }}" min="0" max="5000" step="10" required>
+                                <div class="input-hint">Maximum amount you can deposit in 24 hours</div>
+                            </div>
+                            
+                            <div class="input-group">
+                                <label class="input-label">Session Time Limit (minutes)</label>
+                                <input type="number" name="session_time_limit" class="form-input" 
+                                       value="{{ user.session_time_limit }}" min="0" max="480" step="15" required>
+                                <div class="input-hint">Maximum continuous play time</div>
+                            </div>
+                            
+                            <div class="input-group">
+                                <label class="input-label">Daily Loss Limit ($)</label>
+                                <input type="number" name="loss_limit" class="form-input" 
+                                       value="{{ user.loss_limit if user.loss_limit else 500 }}" min="0" max="5000" step="50">
+                                <div class="input-hint">Maximum loss amount per day</div>
+                            </div>
+                            
+                            <div class="input-group">
+                                <label class="input-label">Daily Wager Limit ($)</label>
+                                <input type="number" name="wager_limit" class="form-input" 
+                                       value="{{ user.wager_limit if user.wager_limit else 1000 }}" min="0" max="10000" step="100">
+                                <div class="input-hint">Maximum total bets per day</div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="cta-btn primary">
+                            <span class="btn-text">Update Limits</span>
+                        </button>
+                    </form>
+
+                    <!-- Warning Signs -->
+                    <div class="info-section">
+                        <h4>⚠️ Warning Signs</h4>
+                        <div class="feature-list">
+                            <div class="feature-item">• Gambling with increasing amounts of money</div>
+                            <div class="feature-item">• Failed attempts to control or stop gambling</div>
+                            <div class="feature-item">• Restlessness when trying to cut down</div>
+                            <div class="feature-item">• Borrowing money to gamble</div>
+                            <div class="feature-item">• Lying about gambling activities</div>
+                            <div class="feature-item">• Chasing losses (trying to win back money)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Take a Break Tab -->
+        <div id="break-tab" class="tab-content">
+            <div class="wallet-card blue-panel">
+                <div class="card-title">
+                    <span class="title-icon">⏸️</span>
+                    <h2>Take a Break</h2>
+                </div>
+                
+                <div class="card-content">
+                    <p class="exchange-rate">Need some time away? Take a temporary break from gambling</p>
+                    
+                    <form id="break-form">
+                        <div class="input-group">
+                            <label class="input-label">Break Duration</label>
+                            <select name="break_duration" class="form-control" required>
+                                <option value="24hours">24 Hours</option>
+                                <option value="7days">7 Days</option>
+                                <option value="30days">30 Days</option>
+                            </select>
+                            <div class="input-hint">During this period, you won't be able to deposit or play games</div>
+                        </div>
+                        
+                        <button type="submit" class="cta-btn secondary">
+                            <span class="btn-text">Take a Break</span>
+                        </button>
+                    </form>
+
+                    <div class="info-section">
+                        <h4>ℹ️ About Taking Breaks</h4>
+                        <div class="feature-list">
+                            <div class="feature-item">✅ Temporary suspension of gambling activities</div>
+                            <div class="feature-item">✅ Cannot deposit or play during break period</div>
+                            <div class="feature-item">✅ Account automatically reactivates after break</div>
+                            <div class="feature-item">✅ Helps maintain healthy gaming habits</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Self-Exclusion Tab -->
+        <div id="exclusion-tab" class="tab-content">
+            <div class="wallet-card red-panel">
+                <div class="card-title">
+                    <span class="title-icon">🚫</span>
+                    <h2>Self-Exclusion</h2>
+                </div>
+                
+                <div class="card-content">
+                    <div class="security-status" style="border-color: #ef4444;">
+                        <span class="status-icon">⚠️</span>
+                        <span class="status-text" style="color: #ef4444;">Self-exclusion is a serious step</span>
+                    </div>
+
+                    <div class="feature-list" style="margin: 1.5rem 0;">
+                        <div class="feature-item" style="color: #ef4444;">• Cannot access your casino account</div>
+                        <div class="feature-item" style="color: #ef4444;">• Cannot deposit funds</div>
+                        <div class="feature-item" style="color: #ef4444;">• Cannot play any games</div>
+                        <div class="feature-item" style="color: #ef4444;">• Withdrawals require support contact</div>
+                    </div>
+                    
+                    <form id="exclusion-form">
+                        <div class="input-group">
+                            <label class="input-label">Exclusion Period</label>
+                            <select name="exclusion_period" class="form-control" required>
+                                <option value="6months">6 Months</option>
+                                <option value="1year">1 Year</option>
+                                <option value="5years">5 Years</option>
+                                <option value="permanent">Permanent</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label class="input-label">Reason (Optional)</label>
+                            <textarea name="reason" class="form-input" rows="3" 
+                                      placeholder="Please share your reason for self-exclusion..." style="resize: vertical;"></textarea>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" name="confirm_exclusion" id="confirm_exclusion" required>
+                            <label for="confirm_exclusion" class="checkbox-label">
+                                I understand that self-exclusion cannot be reversed during the selected period 
+                                and I will lose access to my casino account.
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="cta-btn secondary" style="background: linear-gradient(135deg, #ef4444, #dc2626); border-color: #ef4444;">
+                            <span class="btn-text">Activate Self-Exclusion</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resources Tab -->
+        <div id="resources-tab" class="tab-content">
+            <div class="wallet-card blue-panel">
+                <div class="card-title">
+                    <span class="title-icon">📞</span>
+                    <h2>Support Resources</h2>
+                </div>
+                
+                <div class="card-content">
+                    <!-- Immediate Help -->
+                    <div class="info-section">
+                        <h4>🆘 Immediate Help</h4>
+                        <div class="resource-grid">
+                            <div class="resource-item">
+                                <div class="resource-title">National Problem Gambling Helpline</div>
+                                <div class="resource-value">1-800-522-4700</div>
+                            </div>
+                            <div class="resource-item">
+                                <div class="resource-title">Crisis Text Line</div>
+                                <div class="resource-value">Text "GAMB" to 741741</div>
+                            </div>
+                            <div class="resource-item">
+                                <div class="resource-title">24/7 Support</div>
+                                <div class="resource-value">Available nationwide</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Organizations -->
+                    <div class="info-section">
+                        <h4>🏥 Organizations</h4>
+                        <div class="resource-grid">
+                            <div class="resource-item">
+                                <div class="resource-title">Gamblers Anonymous</div>
+                                <div class="resource-value">www.gamblersanonymous.org</div>
+                            </div>
+                            <div class="resource-item">
+                                <div class="resource-title">National Council on Problem Gambling</div>
+                                <div class="resource-value">www.ncpgambling.org</div>
+                            </div>
+                            <div class="resource-item">
+                                <div class="resource-title">Gam-Anon</div>
+                                <div class="resource-value">For family and friends</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gambling Facts -->
+                    <div class="info-section">
+                        <h4>📚 Gambling Facts</h4>
+                        <div class="wallet-stats" style="grid-template-columns: repeat(3, 1fr); margin: 1rem 0;">
+                            <div class="stat-panel red-panel">
+                                <div class="stat-value">96%</div>
+                                <div class="stat-label">gamble responsibly</div>
+                            </div>
+                            <div class="stat-panel blue-panel">
+                                <div class="stat-value">2-3%</div>
+                                <div class="stat-label">develop problems</div>
+                            </div>
+                            <div class="stat-panel red-panel">
+                                <div class="stat-value">1%</div>
+                                <div class="stat-label">pathological gamblers</div>
+                            </div>
+                        </div>
+                        
+                        <div class="security-status" style="border-color: #3b82f6;">
+                            <span class="status-icon">💡</span>
+                            <span class="status-text" style="color: #3b82f6;">
+                                Gambling should be entertaining, not a way to make money. Set a budget, stick to it, and never chase losses.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --tkd-red: #dc2626;
+    --tkd-red-dark: #b91c1c;
+    --tkd-red-light: #ef4444;
+    --tkd-blue: #2563eb;
+    --tkd-blue-dark: #1d4ed8;
+    --tkd-blue-light: #3b82f6;
+    --tkd-gold: #fbbf24;
+    --tkd-gold-dark: #f59e0b;
+    --tkd-gold-light: #fcd34d;
+    --text-white: #ffffff;
+    --text-light: #f8fafc;
+    --text-muted: #cbd5e1;
+    --bg-dark: #0f172a;
+    --bg-darker: #020617;
+    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+}
+
+/* Enhanced Panels */
+.red-panel {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.2), rgba(220, 38, 38, 0.1));
+    border: 1px solid var(--tkd-red);
+    backdrop-filter: blur(10px);
+}
+
+.blue-panel {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(37, 99, 235, 0.1));
+    border: 1px solid var(--tkd-blue);
+    backdrop-filter: blur(10px);
+}
+
+/* Dashboard Container */
+.dashboard-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    background: #00000000;
+    min-height: 100vh;
+    color: var(--text-white);
+    font-family: 'Font', 'Arial', sans-serif;
+    position: relative;
+}
+
+/* Header */
+.dashboard-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2rem;
+    align-items: start;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.wallet-icon {
+    font-size: 4rem;
+    filter: drop-shadow(0 0 10px rgba(220, 38, 38, 0.5));
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+.header-text h1 {
+    font-size: 2.5rem;
+    color: var(--tkd-gold-light);
+    margin: 0;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.header-text p {
+    color: var(--text-muted);
+    margin: 0.5rem 0 0 0;
+    font-size: 1.1rem;
+}
+
+/* Clock */
+.clock-card {
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.clock-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--tkd-red), var(--tkd-blue), var(--tkd-gold));
+}
+
+.clock .time {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--tkd-gold-light);
+    font-family: 'Courier New', monospace;
+    text-shadow: 0 2px 10px rgba(251, 191, 36, 0.3);
+    margin-bottom: 0.5rem;
+}
+
+.clock .date {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+/* Stats Grid */
+.wallet-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-panel {
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.stat-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--tkd-red), var(--tkd-blue), var(--tkd-gold));
+}
+
+.stat-panel:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+}
+
+.stat-value {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: var(--text-white);
+    margin-bottom: 0.5rem;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.stat-label {
+    color: var(--text-light);
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.stat-note {
+    color: var(--tkd-gold-light);
+    font-size: 0.75rem;
+    font-style: italic;
+    margin-top: 0.5rem;
+}
+
+/* Action Tabs */
+.action-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.tab-btn {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.8));
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 8px;
+    padding: 1rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    backdrop-filter: blur(10px);
+}
+
+.tab-btn.active,
+.tab-btn:hover {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.3), rgba(37, 99, 235, 0.3));
+    color: var(--text-white);
+    border-color: var(--tkd-gold);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(251, 191, 36, 0.3);
+}
+
+.tab-icon {
+    font-size: 1.2rem;
+}
+
+/* Tab Contents */
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Wallet Cards */
+.wallet-card {
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+}
+
+.wallet-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+}
+
+.card-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(251, 191, 36, 0.3);
+    padding-bottom: 1rem;
+}
+
+.title-icon {
+    font-size: 1.5rem;
+}
+
+.card-title h2 {
+    color: var(--tkd-gold-light);
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+/* Forms */
+.input-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.input-group {
+    margin-bottom: 1.5rem;
+}
+
+.input-label {
+    display: block;
+    color: var(--tkd-gold-light);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.form-input, .form-control {
+    width: 100%;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.8));
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 8px;
+    padding: 1rem;
+    color: var(--text-white);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.form-input:focus, .form-control:focus {
+    outline: none;
+    border-color: var(--tkd-gold);
+    box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2);
+}
+
+.input-hint {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+}
+
+/* CTA Buttons */
+.cta-btn {
+    padding: 1rem 2.5rem;
+    border: 2px solid;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.cta-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.cta-btn:hover::before {
+    left: 100%;
+}
+
+.cta-btn.primary {
+    background: linear-gradient(135deg, var(--tkd-red), var(--tkd-red-dark));
+    border-color: var(--tkd-red-light);
+    color: var(--text-white);
+    box-shadow: 0 4px 20px rgba(220, 38, 38, 0.4);
+}
+
+.cta-btn.secondary {
+    background: transparent;
+    border-color: var(--tkd-blue);
+    color: var(--tkd-blue-light);
+    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+}
+
+.cta-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* Info Sections */
+.info-section {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(251, 191, 36, 0.2);
+}
+
+.info-section h4 {
+    color: var(--tkd-gold-light);
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+}
+
+.feature-list {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.feature-item {
+    color: var(--text-muted);
+    padding: 0.5rem 0;
+}
+
+/* Resource Grid */
+.resource-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.resource-item {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.8));
+    border: 1px solid rgba(251, 191, 36, 0.2);
+    border-radius: 8px;
+    padding: 1.5rem;
+    backdrop-filter: blur(10px);
+}
+
+.resource-title {
+    color: var(--tkd-gold-light);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.resource-value {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+/* Security Status */
+.security-status {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.8));
+    border: 1px solid;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 2rem;
+    backdrop-filter: blur(10px);
+}
+
+.status-icon {
+    font-size: 1.5rem;
+}
+
+.status-text {
+    font-weight: 600;
+}
+
+/* Checkbox Group */
+.checkbox-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin: 2rem 0;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.5), rgba(30, 41, 59, 0.5));
+    border-radius: 8px;
+    border: 1px solid rgba(251, 191, 36, 0.2);
+    backdrop-filter: blur(10px);
+}
+
+.checkbox-group input[type="checkbox"] {
+    margin-top: 0.25rem;
+    transform: scale(1.2);
+}
+
+.checkbox-label {
+    color: var(--text-muted);
+    line-height: 1.5;
+    flex: 1;
+}
+
+/* Exchange Rate */
+.exchange-rate {
+    color: var(--tkd-gold);
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Alert Toast */
+.alert-toast {
+    position: fixed;
+    top: 2rem;
+    right: 2rem;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+    border: 1px solid;
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    z-index: 1000;
+    max-width: 350px;
+    backdrop-filter: blur(20px);
+    font-size: 0.9rem;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+.alert-success { 
+    border-color: #22c55e; 
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.05));
+}
+
+.alert-error { 
+    border-color: #ef4444; 
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.05));
+}
+
+.alert-info { 
+    border-color: #3b82f6; 
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.05));
+}
+
+.alert-icon {
+    font-size: 1.25rem;
+}
+
+.alert-message {
+    flex: 1;
+    color: var(--text-white);
+    font-weight: 500;
+}
+
+/* Loading animations */
+.stat-panel,
+.wallet-card {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Stagger animations */
+.stat-panel:nth-child(1) { animation-delay: 0.1s; }
+.stat-panel:nth-child(2) { animation-delay: 0.2s; }
+.stat-panel:nth-child(3) { animation-delay: 0.3s; }
+.stat-panel:nth-child(4) { animation-delay: 0.4s; }
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .wallet-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .input-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-header {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .header-content {
+        flex-direction: column;
+    }
+
+    .wallet-icon {
+        font-size: 3rem;
+    }
+
+    .header-text h1 {
+        font-size: 2rem;
+    }
+
+    .action-tabs {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .wallet-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .action-tabs {
+        grid-template-columns: 1fr;
+    }
+    
+    .dashboard-container {
+        padding: 1rem;
+    }
+}
+</style>
+
+<script>
+// JavaScript functions
+function showActionTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    document.getElementById(tabName + '-tab').classList.add('active');
+    event.currentTarget.classList.add('active');
+}
+
+// Live Clock
+function updateClock() {
+    const now = new Date();
+    const time = now.toLocaleTimeString('en-US', { 
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+    });
+    const date = now.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+    
+    document.getElementById('currentTime').textContent = time;
+    document.getElementById('currentDate').textContent = date;
+}
+
+function showAlert(message, type) {
+    const existingAlert = document.querySelector('.alert-toast');
+    if (existingAlert) {
+        existingAlert.remove();
+    }
+    
+    const alert = document.createElement('div');
+    alert.className = `alert-toast alert-${type}`;
+    alert.innerHTML = `
+        <div class="alert-icon">${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</div>
+        <div class="alert-message">${message}</div>
+    `;
+    
+    document.body.appendChild(alert);
+    
+    setTimeout(() => {
+        if (alert.parentNode) {
+            alert.remove();
+        }
+    }, 5000);
+}
+
+// Update gaming limits
+document.getElementById('limits-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const button = e.target.querySelector('button[type="submit"]');
+    
+    // Show loading state
+    const originalText = button.innerHTML;
+    button.innerHTML = '<div class="spinner"></div> Updating...';
+    button.disabled = true;
+    
+    try {
+        const response = await fetch('/update-gaming-limits', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+            showAlert('✅ ' + result.message, 'success');
+            // Update displayed values
+            document.querySelector('[name="deposit_limit"]').value = result.limits.deposit_limit;
+            document.querySelector('[name="session_time_limit"]').value = result.limits.session_time_limit;
+        } else {
+            showAlert('❌ Error: ' + result.error, 'error');
+        }
+    } catch (error) {
+        showAlert('❌ Network error: ' + error, 'error');
+    } finally {
+        button.innerHTML = originalText;
+        button.disabled = false;
+    }
+});
+
+// Take a break
+document.getElementById('break-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!confirm('Are you sure you want to take a break? You will not be able to gamble during this period.')) {
+        return;
+    }
+    
+    const formData = new FormData(e.target);
+    const button = e.target.querySelector('button[type="submit"]');
+    
+    // Show loading state
+    const originalText = button.innerHTML;
+    button.innerHTML = '<div class="spinner"></div> Processing...';
+    button.disabled = true;
+    
+    try {
+        const response = await fetch('/take-break', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+            showAlert('✅ ' + result.message, 'success');
+            setTimeout(() => location.reload(), 2000);
+        } else {
+            showAlert('❌ Error: ' + result.error, 'error');
+        }
+    } catch (error) {
+        showAlert('❌ Network error: ' + error, 'error');
+    } finally {
+        button.innerHTML = originalText;
+        button.disabled = false;
+    }
+});
+
+// Self-exclusion
+document.getElementById('exclusion-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const period = e.target.exclusion_period.value;
+    const confirmation = `WARNING: You are about to self-exclude for ${period}. 
+    
+This action is:
+- IRREVERSIBLE during the exclusion period
+- Will prevent ALL access to your casino account
+- Requires support contact to reverse after the period
+
+Are you absolutely sure?`;
+
+    if (!confirm(confirmation)) {
+        return;
+    }
+
+    const formData = new FormData(e.target);
+    const button = e.target.querySelector('button[type="submit"]');
+    
+    // Show loading state
+    const originalText = button.innerHTML;
+    button.innerHTML = '<div class="spinner"></div> Processing...';
+    button.disabled = true;
+    
+    try {
+        const response = await fetch('/self-exclusion', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+            showAlert('✅ ' + result.message, 'success');
+            setTimeout(() => {
+                showAlert('You will now be logged out. Thank you for taking this responsible step.', 'info');
+                setTimeout(() => {
+                    window.location.href = "/";
+                }, 3000);
+            }, 1000);
+        } else {
+            showAlert('❌ Error: ' + result.error, 'error');
+        }
+    } catch (error) {
+        showAlert('❌ Network error: ' + error, 'error');
+    } finally {
+        button.innerHTML = originalText;
+        button.disabled = false;
+    }
+});
+
+// Add confirmation for limit increases
+document.querySelectorAll('#limits-form input').forEach(input => {
+    input.addEventListener('change', function() {
+        const currentValue = parseFloat(this.defaultValue);
+        const newValue = parseFloat(this.value);
+        
+        if (newValue > currentValue * 1.5) {
+            if (!confirm(`You're increasing your limit significantly. Are you sure about this change?`)) {
+                this.value = this.defaultValue;
+            }
+        }
+    });
+});
+
+// Initialize clock and animations
+document.addEventListener('DOMContentLoaded', function() {
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    const elements = document.querySelectorAll('.stat-panel, .wallet-card');
+    elements.forEach((el, index) => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+            el.style.transition = 'all 0.6s ease';
+            el.style.opacity = '1';
+            el.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

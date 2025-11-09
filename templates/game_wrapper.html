@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}【灵国】🎮 {{ game.name }} - Luna Casino{% endblock %}
+
+{% block style %}
+    <!-- Game-specific CSS -->
+    {% for css_file in css_files %}
+    <link rel="stylesheet" href="/games/static/{{ game_id }}/{{ css_file }}">
+    {% endfor %}
+    
+   
+    .game-container {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        height: calc(100vh - 100px);
+    }
+    
+    .game-content {
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        border: none;
+        padding: 0;
+        backdrop-filter: none;
+        min-height: auto;
+    }
+    
+    /* Ensure game content takes full width and height */
+    .game-content > * {
+        width: 100% !important;
+        height: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+    }
+    
+    /* Remove any margins/padding from game elements */
+    .game-content > div {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    /* Animation for balance updates */
+    @keyframes balanceUpdate {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+    
+    .balance-update {
+        animation: balanceUpdate 0.5s ease-in-out;
+    }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="game-wrapper">
+    <!-- Full Width Game Content -->
+    <div class="game-container">
+        <div class="game-content">
+            {{ game_content|safe }}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <!-- Enhanced Casino Game Integration with Real-time Balance Updates -->
+    <script>
+    class CasinoGameIntegration {
+        constructor(gameId) {
+            this.gameId = gameId;
+            this.baseUrl = '/api/game';
+            this.currentBalance = 0;
+        }
+
+        async getBalance() {
+            try {
+                const response = await fetch(`${this.baseUrl}/balance`);
+                const data = await response.json();
+                if (data.success) {
+                    this.currentBalance = data.balance;
+                    this.updateBalanceDisplay(this.currentBalance);
+                }
+                return data;
+            } catch (error) {
+                console.error('Error getting balance:', error);
+                return { success: false, error: 'Network error' };
+            }
+        }
+
+        async placeBet(betAmount) {
+            try {
+                const response = await fetch(`${this.baseUrl}/bet`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        game_id: this.gameId,
+                        bet_amount: betAmount
+                    })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    this.currentBalance = data.new_balance;
+                    this.updateBalanceDisplay(this.currentBalance, 'bet');
+                }
+                return data;
+            } catch (error) {
+                console.error('Error placing bet:', error);
+                return { success: false, error: 'Network error' };
+            }
+        }
+
+        async recordWin(betAmount, winAmount, resultData = null) {
+            try {
+                const response = await fetch(`${this.baseUrl}/win`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        game_id: this.gameId,
+                        bet_amount: betAmount,
+                        win_amount: winAmount,
+                        result_data: resultData
+                    })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    this.currentBalance = data.new_balance;
+                    this.updateBalanceDisplay(this.currentBalance, 'win');
+                }
+                return data;
+            } catch (error) {
+                console.error('Error recording win:', error);
+                return { success: false, error: 'Network error' };
+            }
+        }
+
+        async recordLoss(betAmount, resultData = null) {
+            try {
+                const response = await fetch(`${this.baseUrl}/lose`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        game_id: this.gameId,
+                        bet_amount: betAmount,
+                        result_data: resultData
+                    })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    this.currentBalance = data.new_balance;
+                    this.updateBalanceDisplay(this.currentBalance, 'loss');
+                }
+                return data;
+            } catch (error) {
+                console.error('Error recording loss:', error);
+                return { success: false, error: 'Network error' };
+            }
+        }
+
+        // Enhanced balance display with animations
+        updateBalanceDisplay(newBalance, updateType = 'normal') {
+            const balanceElement = document.getElementById('balanceAmount');
+            const balanceDisplay = document.getElementById('balanceDisplay');
+            
+            if (balanceElement) {
+                // Format the number with commas
+                const formattedBalance = parseFloat(newBalance).toLocaleString();
+                balanceElement.textContent = formattedBalance;
+                
+                // Add animation based on update type
+                if (updateType !== 'normal') {
+                    balanceDisplay.classList.add('balance-update');
+                    
+                    // Change color temporarily based on update type
+                    if (updateType === 'win') {
+                        balanceDisplay.style.background = 'linear-gradient(135deg, rgba(34, 197, 94, 0.3), rgba(34, 197, 94, 0.2))';
+                        balanceDisplay.style.borderColor = '#10B981';
+                        setTimeout(() => {
+                            balanceDisplay.style.background = '';
+                            balanceDisplay.style.borderColor = '';
+                        }, 1000);
+                    } else if (updateType === 'bet' || updateType === 'loss') {
+                        balanceDisplay.style.background = 'linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(239, 68, 68, 0.2))';
+                        balanceDisplay.style.borderColor = '#EF4444';
+                        setTimeout(() => {
+                            balanceDisplay.style.background = '';
+                            balanceDisplay.style.borderColor = '';
+                        }, 1000);
+                    }
+                    
+                    // Remove animation class after animation completes
+                    setTimeout(() => {
+                        balanceDisplay.classList.remove('balance-update');
+                    }, 500);
+                }
+            }
+        }
+
+        // Method to manually update balance (can be called from game)
+        setBalance(newBalance) {
+            this.currentBalance = newBalance;
+            this.updateBalanceDisplay(newBalance);
+        }
+
+        // Get current balance (for game scripts)
+        getCurrentBalance() {
+            return this.currentBalance;
+        }
+    }
+
+    // Live Clock Function
+    function updateClock() {
+        const now = new Date();
+        const time = now.toLocaleTimeString('en-US', { 
+            hour12: false,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+        const date = now.toLocaleDateString('en-US', {
+            weekday: 'short',
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+        });
+        
+        const timeElement = document.getElementById('currentTime');
+        const dateElement = document.getElementById('currentDate');
+        
+        if (timeElement) timeElement.textContent = time;
+        if (dateElement) dateElement.textContent = date;
+    }
+
+    // Global instance with enhanced functionality
+    window.casinoGame = new CasinoGameIntegration('{{ game.id }}');
+    
+    // Initialize with current balance and clock
+    document.addEventListener('DOMContentLoaded', async function() {
+        // Start live clock
+        updateClock();
+        setInterval(updateClock, 1000);
+        
+        // Get initial balance
+        await window.casinoGame.getBalance();
+        
+        // Dispatch event that game is ready
+        document.dispatchEvent(new Event('casinoGameReady'));
+        
+        console.log('🎮 Casino game integration ready for {{ game.name }}');
+        
+        // Ensure game content fills available space
+        const gameContent = document.querySelector('.game-content');
+        if (gameContent) {
+            gameContent.style.minHeight = 'calc(100vh - 100px)';
+        }
+        
+        // Expose balance update function globally for game scripts
+        window.updateGameBalance = function(newBalance) {
+            window.casinoGame.setBalance(newBalance);
+        };
+    });
+    </script>
+
+
+
+
+{% endblock %}

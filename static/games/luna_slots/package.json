@@ -1,0 +1,16 @@
+{
+  "name": "luna_slots",
+  "version": "1.0.0",
+  "description": "Slots game for Luna Casino.",
+  "main": "js/game.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "assert": "^2.1.0"
+  }
+}

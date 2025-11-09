@@ -1,0 +1,806 @@
+{% extends "base.html" %}
+
+{% block title %}【灵国】❌ Luna Casino - Game Error{% endblock %}
+
+{% block content %}
+<div class="error-container">
+    <!-- Error Header -->
+    <div class="error-header">
+        <div class="error-icon">❌</div>
+        <div class="error-text">
+            <h1>Game Error</h1>
+            <p>We encountered an issue with the game</p>
+        </div>
+    </div>
+
+    <!-- Error Details -->
+    <div class="error-details">
+        <div class="error-card red-panel">
+            <div class="error-message">
+                <h2>{{ error|default('Unable to load game') }}</h2>
+                <p class="error-description">
+                    {% if 'insufficient' in error|lower %}
+                    You don't have enough chips to play this game. Please purchase more chips to continue.
+                    {% elif 'not found' in error|lower %}
+                    The requested game could not be found. It may have been removed or is temporarily unavailable.
+                    {% elif 'maintenance' in error|lower %}
+                    This game is currently undergoing maintenance. Please check back later.
+                    {% elif 'access' in error|lower %}
+                    You don't have permission to access this game. Please contact support if you believe this is an error.
+                    {% else %}
+                    There was a problem loading the game. This could be due to temporary technical issues.
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Error Code (if available) -->
+            {% if error_code %}
+            <div class="error-code">
+                <span class="code-label">Error Code:</span>
+                <span class="code-value">{{ error_code }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <div class="action-card blue-panel">
+                <h3>Quick Solutions</h3>
+                <div class="action-buttons">
+                    <a href="{{ url_for('games') }}" class="action-btn primary">
+                        <span class="btn-icon">🎮</span>
+                        Back to Games
+                    </a>
+                    <a href="{{ url_for('wallet_page') }}" class="action-btn secondary">
+                        <span class="btn-icon">💰</span>
+                        Check Wallet
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="action-btn secondary">
+                        <span class="btn-icon">🏠</span>
+                        Go to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Troubleshooting Tips -->
+        <div class="troubleshooting">
+            <div class="troubleshooting-card red-panel">
+                <h3>💡 Troubleshooting Tips</h3>
+                <div class="tips-grid">
+                    <div class="tip-item">
+                        <div class="tip-icon">🔄</div>
+                        <div class="tip-content">
+                            <h4>Refresh the Page</h4>
+                            <p>Sometimes a simple refresh can resolve temporary issues</p>
+                        </div>
+                    </div>
+                    <div class="tip-item">
+                        <div class="tip-icon">💾</div>
+                        <div class="tip-content">
+                            <h4>Clear Cache</h4>
+                            <p>Clear your browser cache and cookies</p>
+                        </div>
+                    </div>
+                    <div class="tip-item">
+                        <div class="tip-icon">🌐</div>
+                        <div class="tip-content">
+                            <h4>Check Connection</h4>
+                            <p>Ensure you have a stable internet connection</p>
+                        </div>
+                    </div>
+                    <div class="tip-item">
+                        <div class="tip-icon">⏰</div>
+                        <div class="tip-content">
+                            <h4>Try Again Later</h4>
+                            <p>The issue might be temporary. Wait a few minutes</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Support Section -->
+        <div class="support-section">
+            <div class="support-card blue-panel">
+                <div class="support-header">
+                    <div class="support-icon">🛟</div>
+                    <div class="support-text">
+                        <h3>Need More Help?</h3>
+                        <p>Our support team is here to assist you</p>
+                    </div>
+                </div>
+                <div class="support-actions">
+                    <button class="support-btn" onclick="contactSupport()">
+                        <span class="btn-icon">💬</span>
+                        Contact Support
+                    </button>
+                    <button class="support-btn" onclick="showHelpCenter()">
+                        <span class="btn-icon">📚</span>
+                        Help Center
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Status -->
+        <div class="status-section">
+            <div class="status-card">
+                <h3>🎯 System Status</h3>
+                <div class="status-grid">
+                    <div class="status-item online">
+                        <div class="status-dot"></div>
+                        <span>Games Platform</span>
+                        <span class="status-text">Operational</span>
+                    </div>
+                    <div class="status-item online">
+                        <div class="status-dot"></div>
+                        <span>Wallet System</span>
+                        <span class="status-text">Operational</span>
+                    </div>
+                    <div class="status-item online">
+                        <div class="status-dot"></div>
+                        <span>Payment Processing</span>
+                        <span class="status-text">Operational</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Support Modal -->
+<div id="supportModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Contact Support</h2>
+            <span class="close-modal" onclick="closeSupportModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <div class="support-info">
+                <p>If you're experiencing persistent issues with games, please contact our support team:</p>
+                <div class="contact-methods">
+                    <div class="contact-method">
+                        <span class="method-icon">📧</span>
+                        <span class="method-text">support@lunacasino.com</span>
+                    </div>
+                    <div class="contact-method">
+                        <span class="method-icon">💬</span>
+                        <span class="method-text">Live Chat (24/7)</span>
+                    </div>
+                    <div class="contact-method">
+                        <span class="method-icon">📞</span>
+                        <span class="method-text">+1 (555) 123-LUNA</span>
+                    </div>
+                </div>
+                <div class="support-tips">
+                    <h4>When contacting support, please include:</h4>
+                    <ul>
+                        <li>Game name that encountered the error</li>
+                        <li>Error message (if any)</li>
+                        <li>What you were doing when the error occurred</li>
+                        <li>Your username</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --tkd-red: #dc2626;
+    --tkd-red-dark: #b91c1c;
+    --tkd-red-light: #ef4444;
+    --tkd-blue: #2563eb;
+    --tkd-blue-dark: #1d4ed8;
+    --tkd-blue-light: #3b82f6;
+    --tkd-gold: #fbbf24;
+    --tkd-gold-dark: #f59e0b;
+    --tkd-gold-light: #fcd34d;
+    --text-white: #ffffff;
+    --text-light: #f8fafc;
+    --text-muted: #cbd5e1;
+    --bg-dark: #0f172a;
+    --bg-darker: #020617;
+}
+
+/* Enhanced Panels */
+.red-panel {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.2), rgba(220, 38, 38, 0.1));
+    border: 1px solid var(--tkd-red);
+    backdrop-filter: blur(10px);
+}
+
+.blue-panel {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(37, 99, 235, 0.1));
+    border: 1px solid var(--tkd-blue);
+    backdrop-filter: blur(10px);
+}
+
+/* Error Container */
+.error-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem;
+    min-height: 100vh;
+    color: var(--text-white);
+    font-family: 'Font', 'Arial', sans-serif;
+}
+
+/* Error Header */
+.error-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    text-align: center;
+    justify-content: center;
+}
+
+.error-icon {
+    font-size: 4rem;
+    filter: drop-shadow(0 0 10px rgba(220, 38, 38, 0.5));
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.error-text h1 {
+    font-size: 2.5rem;
+    color: var(--tkd-red-light);
+    margin: 0;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.error-text p {
+    color: var(--text-muted);
+    margin: 0.5rem 0 0 0;
+    font-size: 1.1rem;
+}
+
+/* Error Details */
+.error-details {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.error-card {
+    border-radius: 15px;
+    padding: 2rem;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.error-message h2 {
+    color: var(--text-white);
+    margin: 0 0 1rem 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.error-description {
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.error-code {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.code-label {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.code-value {
+    color: var(--tkd-gold-light);
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* Quick Actions */
+.quick-actions {
+    margin: 1rem 0;
+}
+
+.action-card {
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.action-card h3 {
+    color: var(--tkd-gold-light);
+    margin: 0 0 1.5rem 0;
+    text-align: center;
+    font-size: 1.3rem;
+}
+
+.action-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.action-btn {
+    padding: 1rem 1.5rem;
+    border: 2px solid;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+}
+
+.action-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.action-btn:hover::before {
+    left: 100%;
+}
+
+.action-btn.primary {
+    background: linear-gradient(135deg, var(--tkd-red), var(--tkd-red-dark));
+    border-color: var(--tkd-red-light);
+    color: var(--text-white);
+    box-shadow: 0 4px 20px rgba(220, 38, 38, 0.4);
+}
+
+.action-btn.secondary {
+    background: transparent;
+    border-color: var(--tkd-blue);
+    color: var(--tkd-blue-light);
+    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+}
+
+.action-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* Troubleshooting */
+.troubleshooting-card {
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.troubleshooting-card h3 {
+    color: var(--tkd-gold-light);
+    margin: 0 0 1.5rem 0;
+    text-align: center;
+    font-size: 1.3rem;
+}
+
+.tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.tip-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.tip-item:hover {
+    transform: translateY(-2px);
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.tip-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.tip-content h4 {
+    color: var(--text-white);
+    margin: 0 0 0.5rem 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.tip-content p {
+    color: var(--text-muted);
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+/* Support Section */
+.support-card {
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.support-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    justify-content: center;
+}
+
+.support-icon {
+    font-size: 2.5rem;
+}
+
+.support-text h3 {
+    color: var(--tkd-gold-light);
+    margin: 0 0 0.25rem 0;
+    font-size: 1.3rem;
+}
+
+.support-text p {
+    color: var(--text-muted);
+    margin: 0;
+    font-size: 1rem;
+}
+
+.support-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.support-btn {
+    padding: 1rem 2rem;
+    border: 2px solid var(--tkd-blue);
+    border-radius: 50px;
+    background: transparent;
+    color: var(--tkd-blue-light);
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    backdrop-filter: blur(10px);
+}
+
+.support-btn:hover {
+    background: rgba(37, 99, 235, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+}
+
+/* Status Section */
+.status-card {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.8));
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+.status-card h3 {
+    color: var(--tkd-gold-light);
+    margin: 0 0 1.5rem 0;
+    text-align: center;
+    font-size: 1.3rem;
+}
+
+.status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.status-item.online .status-dot {
+    background: #22c55e;
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+}
+
+.status-item.offline .status-dot {
+    background: #ef4444;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+}
+
+.status-item span:first-of-type {
+    color: var(--text-white);
+    font-weight: 500;
+    flex: 1;
+}
+
+.status-text {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+    margin: 5% auto;
+    padding: 0;
+    border: 1px solid var(--tkd-gold);
+    border-radius: 15px;
+    width: 90%;
+    max-width: 500px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.modal-header h2 {
+    color: var(--tkd-gold-light);
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.close-modal {
+    color: var(--text-muted);
+    font-size: 2rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.close-modal:hover {
+    color: var(--tkd-red-light);
+}
+
+.modal-body {
+    padding: 2rem;
+}
+
+.support-info p {
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+}
+
+.contact-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.contact-method {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+}
+
+.method-icon {
+    font-size: 1.25rem;
+}
+
+.method-text {
+    color: var(--text-white);
+    font-weight: 500;
+}
+
+.support-tips h4 {
+    color: var(--tkd-gold-light);
+    margin-bottom: 1rem;
+    font-size: 1rem;
+}
+
+.support-tips ul {
+    color: var(--text-muted);
+    padding-left: 1.5rem;
+    margin: 0;
+}
+
+.support-tips li {
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .error-container {
+        padding: 1rem;
+    }
+
+    .error-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+
+    .error-icon {
+        font-size: 3rem;
+    }
+
+    .error-text h1 {
+        font-size: 2rem;
+    }
+
+    .action-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    .tips-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .support-actions {
+        flex-direction: column;
+    }
+
+    .status-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-content {
+        margin: 10% auto;
+        width: 95%;
+    }
+}
+
+@media (max-width: 480px) {
+    .error-card,
+    .action-card,
+    .troubleshooting-card,
+    .support-card,
+    .status-card {
+        padding: 1.5rem;
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+    }
+}
+
+/* Loading animations */
+.error-card,
+.action-card,
+.troubleshooting-card,
+.support-card,
+.status-card {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Stagger animations */
+.error-card { animation-delay: 0.1s; }
+.quick-actions { animation-delay: 0.2s; }
+.troubleshooting { animation-delay: 0.3s; }
+.support-section { animation-delay: 0.4s; }
+.status-section { animation-delay: 0.5s; }
+</style>
+
+<script>
+// Support Modal Functions
+function contactSupport() {
+    document.getElementById('supportModal').style.display = 'block';
+}
+
+function closeSupportModal() {
+    document.getElementById('supportModal').style.display = 'none';
+}
+
+function showHelpCenter() {
+    // In a real implementation, this would redirect to your help center
+    alert('Help Center would open here. In a real implementation, this would link to your documentation.');
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('supportModal');
+    if (event.target === modal) {
+        closeSupportModal();
+    }
+}
+
+// Auto-refresh suggestion
+setTimeout(() => {
+    const refreshBtn = document.createElement('div');
+    refreshBtn.innerHTML = `
+        <div style="text-align: center; margin-top: 1rem;">
+            <button onclick="location.reload()" class="action-btn secondary" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+                <span class="btn-icon">🔄</span>
+                Try Refreshing
+            </button>
+        </div>
+    `;
+    document.querySelector('.error-details').appendChild(refreshBtn);
+}, 5000);
+
+// Initialize animations
+document.addEventListener('DOMContentLoaded', function() {
+    const elements = document.querySelectorAll('.error-card, .action-card, .troubleshooting-card, .support-card, .status-card');
+    elements.forEach((el, index) => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+            el.style.transition = 'all 0.6s ease';
+            el.style.opacity = '1';
+            el.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

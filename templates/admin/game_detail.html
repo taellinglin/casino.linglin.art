@@ -1,0 +1,1022 @@
+{% extends "admin/base.html" %}
+
+{% block title %}【灵国】🎮 {{ game.name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div class="wallet-icon">{{ game.icon or '🎮' }}</div>
+            <div class="header-text">
+                <h1>{{ game.name }}</h1>
+                <p>{{ game.description or 'Play and win casino chips!' }}</p>
+            </div>
+            {% if current_user.is_admin %}
+            <div class="admin-controls">
+                <button id="edit-game-btn" class="admin-btn">
+                    <span class="btn-icon">⚙️</span>
+                    Edit Game Settings
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="game-detail-container">
+        <!-- Game Info & Stats -->
+        <div class="game-info-section">
+            <div class="game-card">
+                <div class="game-header">
+                    <div class="game-icon">{{ game.icon or '🎮' }}</div>
+                    <div class="game-title">
+                        <h2>{{ game.name }}</h2>
+                        <div class="game-meta">
+                            <span class="game-category">{{ game.category|title }}</span>
+                            <span class="game-version">v{{ game.version or '1.0.0' }}</span>
+                            {% if game.is_active %}
+                                <span class="status-badge active">Active</span>
+                            {% else %}
+                                <span class="status-badge inactive">Inactive</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="game-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">{{ game_stats.total_plays or 0 }}</div>
+                        <div class="stat-label">Total Plays</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ game_stats.total_wins or 0 }}</div>
+                        <div class="stat-label">Wins</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ "%.1f"|format(game_stats.win_rate or 0) }}%</div>
+                        <div class="stat-label">Win Rate</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ "%.2f"|format(game_stats.total_wagered or 0) }}</div>
+                        <div class="stat-label">Total Wagered</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game Settings -->
+            <div class="game-settings">
+                <h3>Game Settings</h3>
+                <div class="settings-grid">
+                    <div class="setting-item">
+                        <label>Minimum Bet</label>
+                        <div class="setting-value" id="min-bet-display">{{ "%.2f"|format(game.min_bet) }} chips</div>
+                    </div>
+                    <div class="setting-item">
+                        <label>Maximum Bet</label>
+                        <div class="setting-value" id="max-bet-display">{{ "%.2f"|format(game.max_bet) }} chips</div>
+                    </div>
+                    <div class="setting-item">
+                        <label>RTP</label>
+                        <div class="setting-value" id="rtp-display">{{ "%.1f"|format(game.rtp) }}%</div>
+                    </div>
+                    <div class="setting-item">
+                        <label>Category</label>
+                        <div class="setting-value">{{ game.category|title }}</div>
+                    </div>
+                    <div class="setting-item">
+                        <label>Active Status</label>
+                        <div class="setting-value" id="status-display">
+                            {% if game.is_active %}Active{% else %}Inactive{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Play Area -->
+        <div class="game-play-section">
+            <div class="game-container">
+                {% if game.is_active %}
+                    <div id="game-frame-container">
+                        <iframe 
+                            id="game-frame" 
+                            src="{{ url_for('static', filename='games/' + game.id + '/index.html') }}?v={{ game.version }}"
+                            frameborder="0"
+                            scrolling="no"
+                            allowfullscreen
+                            onload="console.log('Game iframe loaded successfully')"
+                            onerror="console.error('Game iframe failed to load')"
+                            style="width: 100%; height: 100%;"
+                        ></iframe>
+                    </div>
+                    
+                    <!-- Game Controls -->
+                    <div class="game-controls">
+                        <div class="balance-display">
+                            <div class="balance-label">Your Balance:</div>
+                            <div class="balance-value" id="current-balance">
+                                {{ "%.2f"|format(wallet.casino_chips if wallet else 0) }} chips
+                            </div>
+                        </div>
+                        
+                        <div class="bet-controls">
+                            <button id="refresh-balance" class="control-btn secondary">
+                                Refresh Balance
+                            </button>
+                            <button id="back-to-games" class="control-btn secondary">
+                                Back to Games
+                            </button>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="game-inactive">
+                        <div class="inactive-icon">🚫</div>
+                        <h3>Game Inactive</h3>
+                        <p>This game is currently unavailable for play.</p>
+                        <a href="{{ url_for('games') }}" class="btn-primary">Browse Other Games</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Player Stats -->
+        <div class="player-stats-section">
+            <h3>Your Game Statistics</h3>
+            <div class="stats-grid">
+                <div class="player-stat">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-info">
+                        <div class="stat-value">{{ game_stats.total_plays or 0 }}</div>
+                        <div class="stat-label">Your Plays</div>
+                    </div>
+                </div>
+                <div class="player-stat">
+                    <div class="stat-icon">🏆</div>
+                    <div class="stat-info">
+                        <div class="stat-value">{{ game_stats.total_wins or 0 }}</div>
+                        <div class="stat-label">Your Wins</div>
+                    </div>
+                </div>
+                <div class="player-stat">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-info">
+                        <div class="stat-value">{{ "%.1f"|format(game_stats.win_rate or 0) }}%</div>
+                        <div class="stat-label">Your Win Rate</div>
+                    </div>
+                </div>
+                <div class="player-stat">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-info">
+                        <div class="stat-value">{{ "%.2f"|format(game_stats.total_wagered or 0) }}</div>
+                        <div class="stat-label">You Wagered</div>
+                    </div>
+                </div>
+                <div class="player-stat">
+                    <div class="stat-icon">💎</div>
+                    <div class="stat-info">
+                        <div class="stat-value">{{ "%.2f"|format(game_stats.total_won or 0) }}</div>
+                        <div class="stat-label">You Won</div>
+                    </div>
+                </div>
+                <div class="player-stat">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-info">
+                        <div class="stat-value">{{ game_stats.current_streak or 0 }}</div>
+                        <div class="stat-label">Current Streak</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loading-overlay" class="loading-overlay" style="display: none;">
+    <div class="loading-content">
+        <div class="loading-spinner"></div>
+        <p>Loading game...</p>
+    </div>
+</div>
+
+<!-- Edit Game Modal -->
+<div id="edit-game-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Game Settings</h3>
+            <button class="modal-close" id="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="edit-game-form">
+                <div class="form-group">
+                    <label for="edit-name">Game Name</label>
+                    <input type="text" id="edit-name" name="name" value="{{ game.name }}" class="form-input">
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-description">Description</label>
+                    <textarea id="edit-description" name="description" class="form-textarea" rows="3">{{ game.description or '' }}</textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-min-bet">Minimum Bet</label>
+                        <input type="number" id="edit-min-bet" name="min_bet" value="{{ game.min_bet }}" step="0.01" min="0" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-max-bet">Maximum Bet</label>
+                        <input type="number" id="edit-max-bet" name="max_bet" value="{{ game.max_bet }}" step="0.01" min="0" class="form-input">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-rtp">RTP (%)</label>
+                    <input type="number" id="edit-rtp" name="rtp" value="{{ game.rtp }}" step="0.1" min="0" max="100" class="form-input">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-category">Category</label>
+                        <select id="edit-category" name="category" class="form-select">
+                            <option value="slots" {% if game.category == 'slots' %}selected{% endif %}>Slots</option>
+                            <option value="table" {% if game.category == 'table' %}selected{% endif %}>Table Games</option>
+                            <option value="card" {% if game.category == 'card' %}selected{% endif %}>Card Games</option>
+                            <option value="arcade" {% if game.category == 'arcade' %}selected{% endif %}>Arcade</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-icon">Game Icon</label>
+                        <input type="text" id="edit-icon" name="icon" value="{{ game.icon or '🎮' }}" class="form-input" placeholder="🎮">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="edit-is-active" name="is_active" {% if game.is_active %}checked{% endif %}>
+                        <span class="checkmark"></span>
+                        Game is Active
+                    </label>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" id="cancel-edit" class="btn-secondary">Cancel</button>
+                    <button type="submit" id="save-game-settings" class="btn-primary">
+                        <span class="btn-loading" style="display: none;">Saving...</span>
+                        <span class="btn-text">Save Changes</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Game Detail Page Styles */
+.dashboard-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.dashboard-header {
+    background: rgba(139, 0, 0, 0.1);
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 30px;
+    border: 2px solid var(--primary-red);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.wallet-icon {
+    font-size: 3rem;
+}
+
+.header-text h1 {
+    margin: 0;
+    font-size: 2.5rem;
+    background: linear-gradient(45deg, var(--light-red), #ff0000);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.header-text p {
+    margin: 5px 0 0;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+}
+
+.game-detail-container {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 30px;
+}
+
+.game-info-section {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.game-card {
+    background: rgba(139, 0, 0, 0.2);
+    border: 1px solid var(--primary-red);
+    border-radius: 15px;
+    padding: 30px;
+    backdrop-filter: blur(10px);
+}
+
+.game-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.game-icon {
+    font-size: 3rem;
+}
+
+.game-title h2 {
+    margin: 0;
+    font-size: 2rem;
+    color: var(--text-light);
+}
+
+.game-meta {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.game-category, .game-version {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.status-badge {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.status-badge.active {
+    background: var(--success-color);
+    color: #000;
+}
+
+.status-badge.inactive {
+    background: var(--error-color);
+    color: #fff;
+}
+
+.game-stats {
+    display: flex;
+    justify-content: space-around;
+    margin: 20px 0;
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--tkd-gold);
+    display: block;
+}
+
+.stat-label {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.game-settings h3 {
+    margin-bottom: 20px;
+    color: var(--text-light);
+    font-size: 1.5rem;
+}
+
+.settings-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+}
+
+.setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+}
+
+.setting-item label {
+    font-weight: bold;
+    color: var(--text-light);
+}
+
+.setting-value {
+    color: var(--text-muted);
+}
+
+.game-play-section {
+    display: flex;
+    flex-direction: column;
+}
+
+.game-container {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.game-frame-container {
+    position: relative;
+    width: 100%;
+    height: 600px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000;
+}
+
+#game-frame {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.game-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+}
+
+.balance-display {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.balance-label {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.balance-value {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--tkd-gold);
+}
+
+.bet-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.control-btn {
+    padding: 10px 20px;
+    border: 1px solid var(--primary-red);
+    border-radius: 25px;
+    background: transparent;
+    color: var(--text-light);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.control-btn:hover {
+    background: var(--primary-red);
+}
+
+.control-btn.secondary {
+    border-color: var(--text-muted);
+    color: var(--text-muted);
+}
+
+.control-btn.secondary:hover {
+    background: var(--text-muted);
+    color: #000;
+}
+
+.game-inactive {
+    text-align: center;
+    padding: 50px;
+}
+
+.inactive-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+}
+
+.game-inactive h3 {
+    color: var(--text-light);
+    margin-bottom: 10px;
+}
+
+.game-inactive p {
+    color: var(--text-muted);
+    margin-bottom: 20px;
+}
+
+.player-stats-section h3 {
+    margin-bottom: 20px;
+    color: var(--text-light);
+    font-size: 1.5rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.player-stat {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+}
+
+.stat-icon {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+.stat-info .stat-value {
+    font-size: 1.5rem;
+    margin-bottom: 5px;
+}
+
+.stat-info .stat-label {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.loading-content {
+    text-align: center;
+    color: var(--text-light);
+}
+
+.loading-spinner {
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top: 4px solid var(--light-red);
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Admin Controls */
+.admin-controls {
+    margin-left: auto;
+}
+
+.admin-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.1));
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 10px;
+    color: var(--tkd-gold);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.admin-btn:hover {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.3), rgba(251, 191, 36, 0.2));
+    border-color: var(--tkd-gold);
+}
+
+.btn-icon {
+    font-size: 1.2rem;
+}
+
+/* Modal Styles */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+    border: 2px solid rgba(251, 191, 36, 0.3);
+    border-radius: 20px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    backdrop-filter: blur(10px);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid rgba(251, 191, 36, 0.2);
+}
+
+.modal-header h3 {
+    color: var(--tkd-gold-light);
+    margin: 0;
+    font-size: 1.4rem;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.modal-close:hover {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--text-white);
+    font-weight: 600;
+}
+
+.form-input, .form-textarea, .form-select {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 8px;
+    color: var(--text-white);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-input:focus, .form-textarea:focus, .form-select:focus {
+    outline: none;
+    border-color: var(--tkd-gold);
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.form-textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    font-weight: normal;
+}
+
+.checkbox-label input[type="checkbox"] {
+    display: none;
+}
+
+.checkmark {
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(251, 191, 36, 0.5);
+    border-radius: 4px;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.checkbox-label input[type="checkbox"]:checked + .checkmark {
+    background: var(--tkd-gold);
+    border-color: var(--tkd-gold);
+}
+
+.checkbox-label input[type="checkbox"]:checked + .checkmark::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #000;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(251, 191, 36, 0.2);
+}
+
+.btn-primary, .btn-secondary {
+    padding: 0.75rem 2rem;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 120px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--tkd-gold), #d97706);
+    color: #000;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background: rgba(100, 116, 139, 0.4);
+    color: var(--text-white);
+    border: 1px solid rgba(100, 116, 139, 0.6);
+}
+
+.btn-secondary:hover {
+    background: rgba(100, 116, 139, 0.6);
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Success/Error Messages */
+.message {
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.message.success {
+    background: rgba(34, 197, 94, 0.2);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    color: #10b981;
+}
+
+.message.error {
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #ef4444;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .admin-controls {
+        margin-left: 0;
+        margin-top: 1rem;
+        width: 100%;
+    }
+    
+    .admin-btn {
+        justify-content: center;
+        width: 100%;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const gameFrame = document.getElementById('game-frame');
+    const loadingOverlay = document.getElementById('loading-overlay');
+    const refreshBalanceBtn = document.getElementById('refresh-balance');
+    const backToGamesBtn = document.getElementById('back-to-games');
+    const currentBalanceEl = document.getElementById('current-balance');
+    
+    // Edit game modal elements
+    const editGameBtn = document.getElementById('edit-game-btn');
+    const editGameModal = document.getElementById('edit-game-modal');
+    const closeModalBtn = document.getElementById('close-modal');
+    const cancelEditBtn = document.getElementById('cancel-edit');
+    const editGameForm = document.getElementById('edit-game-form');
+    const saveGameBtn = document.getElementById('save-game-settings');
+
+    // Show loading when game is loading
+    gameFrame.addEventListener('load', function() {
+        loadingOverlay.style.display = 'none';
+    });
+
+    gameFrame.addEventListener('error', function() {
+        loadingOverlay.style.display = 'none';
+        alert('Failed to load the game. Please try again later.');
+    });
+
+    // Refresh balance
+    refreshBalanceBtn.addEventListener('click', function() {
+        fetch('{{ url_for("get_game_balance") }}')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    currentBalanceEl.textContent = data.balance.toFixed(2) + ' chips';
+                } else {
+                    alert('Failed to refresh balance: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error refreshing balance:', error);
+                alert('Failed to refresh balance');
+            });
+    });
+
+    // Back to games
+    backToGamesBtn.addEventListener('click', function() {
+        window.location.href = '{{ url_for("games") }}';
+    });
+
+    // Listen for balance updates from game
+    window.addEventListener('message', function(event) {
+        if (event.data && event.data.type === 'balanceUpdate') {
+            currentBalanceEl.textContent = event.data.balance.toFixed(2) + ' chips';
+        }
+    });
+
+    // Show loading initially
+    loadingOverlay.style.display = 'flex';
+
+    // Edit Game Modal Functions
+    if (editGameBtn) {
+        editGameBtn.addEventListener('click', function() {
+            editGameModal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        });
+    }
+
+    function closeModal() {
+        editGameModal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+    if (cancelEditBtn) cancelEditBtn.addEventListener('click', closeModal);
+
+    // Close modal when clicking outside
+    editGameModal.addEventListener('click', function(event) {
+        if (event.target === editGameModal) {
+            closeModal();
+        }
+    });
+
+    // Save game settings
+    editGameForm.addEventListener('submit', async function(event) {
+        event.preventDefault();
+        
+        const saveBtn = document.getElementById('save-game-settings');
+        const btnText = saveBtn.querySelector('.btn-text');
+        const btnLoading = saveBtn.querySelector('.btn-loading');
+        
+        // Show loading state
+        btnText.style.display = 'none';
+        btnLoading.style.display = 'inline';
+        saveBtn.disabled = true;
+        
+        try {
+            const formData = new FormData(editGameForm);
+            const data = Object.fromEntries(formData);
+            
+            // Convert numeric fields
+            data.min_bet = parseFloat(data.min_bet);
+            data.max_bet = parseFloat(data.max_bet);
+            data.rtp = parseFloat(data.rtp);
+            data.is_active = document.getElementById('edit-is-active').checked;
+            
+            const response = await fetch('{{ url_for("admin_update_settings", game_id=game.id) }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                // Update displayed values
+                document.getElementById('min-bet-display').textContent = data.min_bet.toFixed(2) + ' chips';
+                document.getElementById('max-bet-display').textContent = data.max_bet.toFixed(2) + ' chips';
+                document.getElementById('rtp-display').textContent = data.rtp.toFixed(1) + '%';
+                document.getElementById('status-display').textContent = data.is_active ? 'Active' : 'Inactive';
+                
+                // Show success message
+                showMessage('Game settings updated successfully!', 'success');
+                setTimeout(closeModal, 1500);
+            } else {
+                throw new Error(result.error || 'Failed to update game settings');
+            }
+            
+        } catch (error) {
+            console.error('Error updating game settings:', error);
+            showMessage('Error: ' + error.message, 'error');
+        } finally {
+            // Reset button state
+            btnText.style.display = 'inline';
+            btnLoading.style.display = 'none';
+            saveBtn.disabled = false;
+        }
+    });
+
+    function showMessage(text, type) {
+        // Remove existing messages
+        const existingMessages = document.querySelectorAll('.message');
+        existingMessages.forEach(msg => msg.remove());
+        
+        // Create new message
+        const message = document.createElement('div');
+        message.className = `message ${type}`;
+        message.textContent = text;
+        
+        // Insert after modal header
+        const modalBody = document.querySelector('.modal-body');
+        modalBody.insertBefore(message, modalBody.firstChild);
+        
+        // Auto-remove after 5 seconds
+        setTimeout(() => {
+            message.remove();
+        }, 5000);
+    }
+});
+</script>
+{% endblock %}
